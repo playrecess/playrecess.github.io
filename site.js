@@ -23,6 +23,18 @@ function tile(game) {
   return a;
 }
 
+// Recently opened games, newest first. Storage can be blocked, damaged or out of date, so only games in the list count.
+const RECENT = "recess.recent";
+function recent() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(RECENT));
+    return Array.isArray(ids) ? [...new Set(ids)].map(id => GAMES.find(g => g.id === id)).filter(Boolean).slice(0, 4) : [];
+  } catch { return []; }
+}
+function remember(game) {
+  try { localStorage.setItem(RECENT, JSON.stringify([game, ...recent().filter(g => g !== game)].slice(0, 4).map(g => g.id))); } catch {}
+}
+
 if (frame) {
   const game = GAMES.find(g => g.id === new URLSearchParams(location.search).get("game"));
   // The panel over the game: loading, taking a while, or failed.
@@ -52,6 +64,7 @@ if (frame) {
       if (online && !page) return broken(); // the browser is showing its own error page
       clearTimeout(slow);
       $("load").hidden = true;
+      remember(game);
       frame.contentWindow.focus();
     };
     frame.src = src;
@@ -86,6 +99,9 @@ if (frame) {
     const list = GAMES.filter(g => (type === "All" || g.type === type) && `${g.title} ${g.type} ${g.about}`.toLowerCase().includes(q));
     grid.textContent = ""; grid.append(...list.map((g, i) => { const a = tiles.get(g); a.classList.toggle("big", i === 0); return a; }));
     $("none").hidden = list.length > 0;
+    const played = !q && type === "All" ? recent() : [];
+    $("recent").hidden = !played.length;
+    $("recentGrid").textContent = ""; $("recentGrid").append(...played.map(g => tile(g)));
     if (!q && type === "All") {
       const box = document.createElement("section");
       box.className = "idea";
