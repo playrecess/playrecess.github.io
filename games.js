@@ -5,6 +5,7 @@ const SITE_NAME = "Recess";
 const GAMES = [
   {
     id: "stack",                 // folder name inside games/
+    thumb: "svg",                // picture type: svg, jpg or png
     title: "Skyline Stack",
     type: "Arcade",              // the filter buttons are made from these
     about: "Drop each floor on the one below. Miss the edge and your tower gets thinner.",
@@ -13,6 +14,7 @@ const GAMES = [
   },
   {
     id: "brick-bash",
+    thumb: "svg",
     title: "Brick Bash",
     type: "Arcade",
     about: "Clear every brick. Catch the falling yellow balls to get an extra one in play.",
@@ -21,6 +23,7 @@ const GAMES = [
   },
   {
     id: "double-up",
+    thumb: "svg",
     title: "Double Up",
     type: "Puzzle",
     about: "Slide the tiles and join matching numbers until you reach 2048.",
@@ -29,6 +32,7 @@ const GAMES = [
   },
   {
     id: "mini-golf",
+    thumb: "jpg",
     title: "Five Islands Mini Golf",
     type: "Sports",
     about: "Putt through five island holes with a windmill, a banked bowl and a jump over the water.",
@@ -37,6 +41,7 @@ const GAMES = [
   },
   {
     id: "pool",
+    thumb: "jpg",
     title: "Precision Pool",
     type: "Sports",
     about: "Eight-ball against the computer, a friend on the same device, or just practice.",
@@ -45,6 +50,7 @@ const GAMES = [
   },
   {
     id: "broadside",
+    thumb: "jpg",
     title: "Broadside",
     type: "Strategy",
     about: "Hide your five warships, then find and sink the other fleet. Play the computer or a friend on the same device.",
@@ -53,6 +59,7 @@ const GAMES = [
   },
   {
     id: "breaker-hall",
+    thumb: "jpg",
     title: "Breaker Hall",
     type: "Arcade",
     about: "Smash through ten walls of glass, brick and concrete with a heavy steel ball.",
@@ -61,6 +68,7 @@ const GAMES = [
   },
   {
     id: "clear-ground",
+    thumb: "jpg",
     title: "Clear Ground",
     type: "Puzzle",
     about: "Minesweeper in a misty field. Pick the no-guessing option if you want every field to be solvable.",
@@ -69,6 +77,7 @@ const GAMES = [
   },
   {
     id: "hairline",
+    thumb: "jpg",
     title: "Hairline",
     type: "Puzzle",
     about: "You are a crack in painted glass. Give every bird its own piece without breaking one.",
@@ -77,6 +86,7 @@ const GAMES = [
   },
   {
     id: "one-percent",
+    thumb: "jpg",
     title: "One Percent",
     type: "Puzzle",
     about: "Set off chain reactions to earn back power before your battery runs out.",
@@ -85,6 +95,7 @@ const GAMES = [
   },
   {
     id: "deep-cut",
+    thumb: "jpg",
     title: "Deep Cut",
     type: "Strategy",
     about: "Run an open-pit mine. Plan blasts, haul ore, upgrade your machines and sell at the right price.",
@@ -93,6 +104,7 @@ const GAMES = [
   },
   {
     id: "night-shift",
+    thumb: "jpg",
     title: "Night Shift",
     type: "Horror",
     about: "Watch the security cameras in an empty office and report anything that changes.",
