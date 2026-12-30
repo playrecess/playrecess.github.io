@@ -86,12 +86,12 @@ function draw() {
   x.fillStyle = "#ff5b3d"; x.fillRect(px - PW / 2 + 8, PY, PW - 16, 16); x.beginPath(); x.arc(px - PW / 2 + 8, PY + 8, 8, 0, 7); x.arc(px + PW / 2 - 8, PY + 8, 8, 0, 7); x.fill();
   x.fillStyle = "#fff"; x.fillRect(px - 26, PY, 52, 16);
   balls.forEach(b => ball(b.x, b.y, R, "#fff4d6"));
-  text(`Score ${score || 0}`, 16, 27, 18, "left"); text(`Level ${level || 1}`, W / 2, 27, 18); text(`Lives ${lives}`, W - 16, 27, 18, "right");
+  text(`Score ${score || 0}`, 16, 30, 26, "left"); text(`Level ${level || 1}`, W / 2, 30, 26); text(`Lives ${lives}`, W - 16, 30, 26, "right");
   if (state === "play" && balls.some(b => b.stuck)) text("Tap, click or press Space to launch", W / 2, 430, 28);
   if (state !== "play") {
     x.fillStyle = "#082b2fd9"; x.fillRect(0, 190, W, 170);
     text(state === "over" ? "Game over" : "Brick Bash", W / 2, 255, 46);
-    text(state === "over" ? `Score ${score}   Best ${best}` : "Clear every brick", W / 2, 292, 21, "center", "#ffd02e");
+    text(state === "over" ? `Score ${score}   Best ${best}` : "Clear every brick", W / 2, 294, 26, "center", "#ffd02e");
     text("Tap, click or press Space to play", W / 2, 334, 28);
   }
 }
