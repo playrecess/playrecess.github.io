@@ -33,6 +33,15 @@ if (frame) {
     frame.title = game.title;
     frame.onload = () => frame.contentWindow.focus();
     frame.src = `games/${game.id}/index.html`;
+    // Keys pressed while the page (not the game) has focus still reach the game.
+    for (const kind of ["keydown", "keyup"]) addEventListener(kind, e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || !/^(Space|Arrow|Key[WASD]$)/.test(e.code)) return;
+      if (e.code === "Space" && e.target.closest && e.target.closest("a,button")) return;
+      e.preventDefault();
+      const w = frame.contentWindow;
+      w.focus();
+      w.dispatchEvent(new w.KeyboardEvent(kind, { code: e.code, key: e.key, repeat: e.repeat, cancelable: true }));
+    });
     $("full").onclick = () => { $("stage").requestFullscreen?.(); frame.contentWindow.focus(); };
     grid.append(...GAMES.filter(g => g !== game).map(g => tile(g)));
   }
@@ -42,7 +51,7 @@ if (frame) {
   const draw = () => {
     const q = $("search").value.trim().toLowerCase();
     const list = GAMES.filter(g => (type === "All" || g.type === type) && `${g.title} ${g.type} ${g.about}`.toLowerCase().includes(q));
-    grid.replaceChildren(...list.map((g, i) => tile(g, i === 0)));
+    grid.textContent = ""; grid.append(...list.map((g, i) => tile(g, i === 0)));
     $("none").hidden = list.length > 0;
     if (!q && type === "All") {
       const box = document.createElement("section");

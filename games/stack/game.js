@@ -2,21 +2,23 @@
 const c = document.getElementById("c"), x = c.getContext("2d");
 x.scale(2, 2);
 const W = 480, H = 640, FH = 34, GROUND = 560;
-let floors, scraps, mover, state = "start", cam = 0, best = 0, streak = 0, flash = 0;
+let floors, scraps, mover, state = "start", cam = 0, best = 0, streak = 0, flash = 0, startedAt = 0;
 try { best = +localStorage.getItem("stack-best") || 0; } catch {}
 const colour = (i, l) => `hsl(${(12 + i * 9) % 360} 85% ${l}%)`;
 const score = () => floors.length - 1;
+const top = () => floors[floors.length - 1];
 
 function reset() {
   floors = [{ x: 130, w: 220 }]; scraps = []; streak = 0; cam = 0; spawn();
 }
 function spawn() {
-  const w = floors.at(-1).w, left = floors.length % 2;
-  mover = { x: left ? -w : W, w, dir: left ? 1 : -1, speed: Math.min(560, 210 + floors.length * 8) };
+  const w = top().w, left = floors.length % 2;
+  mover = { x: left ? 0 : W - w, w, dir: left ? 1 : -1, speed: Math.min(560, 210 + floors.length * 8) };
 }
 function drop() {
-  if (state !== "play") { if (state === "over" && flash > 0) return; reset(); state = "play"; return; }
-  const under = floors.at(-1), i = floors.length;
+  if (state !== "play") { if (state === "over" && flash > 0) return; reset(); state = "play"; startedAt = Date.now(); return; }
+  if (Date.now() - startedAt < 300) return; // second tap of a double tap
+  const under = top(), i = floors.length;
   let l = Math.max(mover.x, under.x), r = Math.min(mover.x + mover.w, under.x + under.w);
   if (r - l <= 0) {
     scraps.push({ x: mover.x, w: mover.w, i, y: 0, v: 0, dir: mover.dir });
@@ -58,7 +60,7 @@ function draw() {
   floors.forEach((f, i) => { if (y(i) < H) floor(f.x, f.w, y(i), i); });
   scraps.forEach(s => floor(s.x, s.w, y(s.i) + s.y, s.i));
   if (mover && state === "play") floor(mover.x, mover.w, y(floors.length), floors.length);
-  if (flash > 0 && state === "play") { const f = floors.at(-1); x.strokeStyle = `rgba(255,255,255,${flash * 3})`; x.lineWidth = 5; x.strokeRect(f.x - 4, y(floors.length - 1) - 4, f.w + 8, FH + 8); }
+  if (flash > 0 && state === "play") { const f = top(); x.strokeStyle = `rgba(255,255,255,${flash * 3})`; x.lineWidth = 5; x.strokeRect(f.x - 4, y(floors.length - 1) - 4, f.w + 8, FH + 8); }
   if (state === "start") { text("Skyline Stack", 200, 42); text("Click, tap or press Space", 245, 20); }
   else text(score(), 90, 62);
   if (state === "play" && streak > 1) text(`${streak} perfect in a row`, 122, 18, "#ffe37a");
@@ -66,7 +68,7 @@ function draw() {
 }
 let last = 0;
 function frame(t) {
-  const dt = Math.min(.033, (t - last) / 1000); last = t;
+  const dt = Math.min(.12, (t - last) / 1000); last = t;
   flash = Math.max(0, flash - dt);
   if (mover && state === "play") {
     mover.x += mover.dir * mover.speed * dt;

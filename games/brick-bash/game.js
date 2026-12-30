@@ -81,7 +81,7 @@ function draw() {
   });
   bits.forEach(b => { x.globalAlpha = Math.max(0, b.t / .6); x.fillStyle = b.col; x.fillRect(b.x, b.y, 8, 8); }); x.globalAlpha = 1;
   drops.forEach(d => ball(d.x, d.y, 11, "#ffd02e"));
-  x.fillStyle = "#ff5b3d"; x.beginPath(); x.roundRect(px - PW / 2, PY, PW, 16, 8); x.fill();
+  x.fillStyle = "#ff5b3d"; x.fillRect(px - PW / 2 + 8, PY, PW - 16, 16); x.beginPath(); x.arc(px - PW / 2 + 8, PY + 8, 8, 0, 7); x.arc(px + PW / 2 - 8, PY + 8, 8, 0, 7); x.fill();
   x.fillStyle = "#fff"; x.fillRect(px - 26, PY, 52, 16);
   balls.forEach(b => ball(b.x, b.y, R, "#fff4d6"));
   text(`Score ${score || 0}`, 16, 27, 18, "left"); text(`Level ${level || 1}`, W / 2, 27, 18); text(`Lives ${lives ?? 3}`, W - 16, 27, 18, "right");
