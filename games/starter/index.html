@@ -14,6 +14,7 @@ function frame(t) {
   if (keys.ArrowRight) x += 300 * dt;
   if (keys.ArrowUp) y -= 300 * dt;
   if (keys.ArrowDown) y += 300 * dt;
+  x = Math.max(25, Math.min(775, x)); y = Math.max(25, Math.min(575, y)); // stay on screen
   ctx.fillStyle = "#335"; ctx.fillRect(0, 0, 800, 600);
   ctx.fillStyle = "#ffd02e"; ctx.fillRect(x - 25, y - 25, 50, 50);
   requestAnimationFrame(frame);
