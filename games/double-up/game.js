@@ -60,7 +60,7 @@ function checkStuck() {
 const KEY = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
 addEventListener("keydown", e => { if (KEY[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); move(...KEY[e.code]); } });
 let from;
-addEventListener("pointerdown", e => { if (e.isPrimary) from = [e.clientX, e.clientY]; }); // first finger only
+addEventListener("pointerdown", e => { if (e.isPrimary && e.button === 0) from = [e.clientX, e.clientY]; }); // first finger or left button only
 addEventListener("pointercancel", e => { if (e.isPrimary) from = null; });
 addEventListener("pointerup", e => {
   if (!e.isPrimary || !from) return;
