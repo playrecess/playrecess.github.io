@@ -2,6 +2,8 @@
 
 A site of free browser games. Open `index.html` to run it on your own computer.
 
+**Want to help? Read [Joining the team](JOIN.md) first.** It lists what becomes public and how to get set up.
+
 ## Post an idea
 Go to **Issues**, then **New issue**, then **Game idea**.
 
