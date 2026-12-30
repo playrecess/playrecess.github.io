@@ -10,13 +10,14 @@ const repo = !first || first.endsWith(".html") ? owner + ".github.io" : first;
 const ideas = owner && `https://github.com/${owner}/${repo}/issues/new?template=game-idea.yml`;
 const linkIdeas = a => ideas ? a.href = ideas : a.title = "This link works once the site is on GitHub";
 
-function tile(game, big) {
+function tile(game) {
   const a = document.createElement("a"), img = new Image(), name = document.createElement("b");
-  a.className = big ? "tile big" : "tile";
+  a.className = "tile";
   a.href = "play.html?game=" + encodeURIComponent(game.id);
-  img.alt = ""; img.src = `games/${game.id}/thumb.svg`;
-  const kinds = ["jpg", "png"]; // a picture can be thumb.svg, thumb.jpg or thumb.png
-  img.onerror = () => { const kind = kinds.shift(); if (kind) img.src = `games/${game.id}/thumb.${kind}`; else img.remove(); };
+  // games.js can name the picture type with thumb: "svg", "jpg" or "png". Without it, each is tried in turn.
+  const kinds = ["svg", "jpg", "png"].filter((kind, i, all) => !all.includes(game.thumb) || kind === game.thumb);
+  const next = () => { const kind = kinds.shift(); if (kind) img.src = `games/${game.id}/thumb.${kind}`; else img.remove(); };
+  img.alt = ""; img.loading = "lazy"; img.onerror = next; next();
   name.textContent = game.title;
   a.append(img, name);
   return a;
@@ -78,11 +79,12 @@ if (frame) {
   }
 } else {
   document.title = SITE_NAME;
+  const tiles = new Map(GAMES.map(g => [g, tile(g)])); // made once, so searching does not fetch pictures again
   let type = "All";
   const draw = () => {
     const q = $("search").value.trim().toLowerCase();
     const list = GAMES.filter(g => (type === "All" || g.type === type) && `${g.title} ${g.type} ${g.about}`.toLowerCase().includes(q));
-    grid.textContent = ""; grid.append(...list.map((g, i) => tile(g, i === 0)));
+    grid.textContent = ""; grid.append(...list.map((g, i) => { const a = tiles.get(g); a.classList.toggle("big", i === 0); return a; }));
     $("none").hidden = list.length > 0;
     if (!q && type === "All") {
       const box = document.createElement("section");
@@ -99,7 +101,7 @@ if (frame) {
     $("types").append(b);
   }
   $("search").oninput = draw;
-  addEventListener("pageshow", draw); // going Back can restore the search text
+  addEventListener("pageshow", e => { if (e.persisted || $("search").value) draw(); }); // going Back can restore the search text
   draw();
 }
 document.querySelectorAll("[data-idea]").forEach(linkIdeas);
