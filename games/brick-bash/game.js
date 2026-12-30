@@ -33,6 +33,7 @@ function hit(b) {
     if (Math.abs(dx) > Math.abs(dy)) b.vx = Math.abs(b.vx) * Math.sign(dx); else b.vy = Math.abs(b.vy) * (Math.sign(dy) || -Math.sign(b.vy));
     if (--k.hits === 0) {
       bricks.splice(bricks.indexOf(k), 1); score += 10 * level;
+      if (score > best) { best = score; try { localStorage.setItem("brick-best", best); } catch {} } // now, in case the player leaves mid-game
       for (let i = 0; i < 7; i++) bits.push({ x: k.x + BW / 2, y: k.y + BH / 2, vx: (Math.random() - .5) * 300, vy: (Math.random() - .7) * 260, t: .6, col: k.col });
       if (Math.random() < .1) drops.push({ x: k.x + BW / 2, y: k.y });
     }
@@ -64,7 +65,7 @@ function step(dt) {
   if (!bricks.length) { level++; build(); }
   else if (!balls.length) {
     if (--lives > 0) { balls = [newBall()]; drops = []; }
-    else { state = "over"; overAt = performance.now(); if (score > best) { best = score; try { localStorage.setItem("brick-best", best); } catch {} } }
+    else { state = "over"; overAt = performance.now(); }
   }
 }
 function text(s, px, y, size, align = "center", col = "#fff") {
