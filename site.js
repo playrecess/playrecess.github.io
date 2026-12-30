@@ -24,19 +24,40 @@ function tile(game, big) {
 
 if (frame) {
   const game = GAMES.find(g => g.id === new URLSearchParams(location.search).get("game"));
-  if (!game) location.replace("index.html");
-  else {
+  // The panel over the game: loading, taking a while, or failed.
+  let failed = false;
+  const say = (text, help) => { $("loadText").textContent = text; $("loadHelp").hidden = !help; $("load").hidden = false; };
+  const fail = text => { failed = true; $("stage").classList.add("bad"); $("full").hidden = true; say(text, true); };
+  $("retry").onclick = () => location.reload();
+  if (!game) {
+    document.title = SITE_NAME;
+    $("info").hidden = $("retry").hidden = true;
+    fail("We couldn't find that game. The link may be wrong, or the game may have moved.");
+  } else {
     document.title = `${game.title} - ${SITE_NAME}`;
     $("title").textContent = game.title;
     $("about").textContent = game.about;
     $("controls").textContent = "Controls: " + game.controls;
     $("by").textContent = "Made by " + game.by;
     frame.title = game.title;
-    frame.onload = () => frame.contentWindow.focus();
-    frame.src = `games/${game.id}/index.html`;
+    const src = `games/${game.id}/index.html`, online = location.protocol !== "file:";
+    say(`Loading ${game.title}...`);
+    // Only a hint: the game keeps loading behind it and still opens when it is ready.
+    const slow = setTimeout(() => say("This is taking a while. It may still be loading, or your connection may be slow.", true), 25000);
+    const broken = () => { clearTimeout(slow); fail(`${game.title} didn't load. Check your connection and try again.`); };
+    frame.onload = () => {
+      const page = frame.contentDocument; // always empty when opened straight from a folder
+      if (failed || (page && page.URL === "about:blank")) return;
+      if (online && !page) return broken(); // the browser is showing its own error page
+      clearTimeout(slow);
+      $("load").hidden = true;
+      frame.contentWindow.focus();
+    };
+    frame.src = src;
+    if (online) fetch(src, { method: "HEAD" }).then(r => { if (!r.ok) broken(); }, () => {}); // a missing page still counts as loaded, so ask
     // Keys pressed while the page (not the game) has focus still reach the game.
     for (const kind of ["keydown", "keyup"]) addEventListener(kind, e => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !/^(Space|Arrow|Key[WASD]$)/.test(e.code)) return;
+      if (failed || e.ctrlKey || e.metaKey || e.altKey || !/^(Space|Arrow|Key[WASD]$)/.test(e.code)) return;
       if (e.code === "Space" && e.target.closest && e.target.closest("a,button")) return;
       e.preventDefault();
       const w = frame.contentWindow;

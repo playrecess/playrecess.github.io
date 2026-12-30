@@ -29,14 +29,19 @@ input{flex:0 1 320px;height:46px;border:0;border-radius:12px;padding:0 16px;font
 .idea h2{font-size:clamp(25px,3vw,38px)}.idea p{margin:0;font-weight:600}
 .none{font-size:20px;padding:40px 0}
 footer{font-size:15px;padding-block:28px}
-.stage{background:#081540;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #0a2270}
+.stage{position:relative;background:#081540;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #0a2270}
 .stage iframe{display:block;width:100%;height:min(76vh,780px);border:0}
 .stage:fullscreen{border-radius:0}.stage:fullscreen iframe{height:100%}
+.load{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;font-size:20px;font-weight:700;background:#081540}
+.load p{margin:0 0 16px;max-width:34em}.load .btn{margin:4px}
+.load::before{content:"";width:44px;height:44px;margin-bottom:18px;border:6px solid #ffffff40;border-top-color:var(--sun);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.stage.bad iframe,.stage.bad .load::before{display:none}.stage.bad .load{position:static;padding:48px 20px}
 .info{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 34px}
 .info>div{flex:1 1 320px}.info h1{font-size:40px}.info p{margin:6px 0 0;max-width:66ch}
 .more{font-size:28px;margin-bottom:14px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile.big{aspect-ratio:4/3}.tile b{font-size:16px;padding:7px 10px 6px}input{order:3;flex:1 0 100%}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}.load::before{animation-duration:6s}}
 @supports not (aspect-ratio:1){.tile{min-height:170px}}
 .stage:-webkit-full-screen iframe{height:100%}
 .stage.fill{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9;border-radius:0}.stage.fill iframe{height:100%}
