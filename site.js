@@ -10,33 +10,68 @@ const repo = !first || first.endsWith(".html") ? owner + ".github.io" : first;
 const ideas = owner && `https://github.com/${owner}/${repo}/issues/new?template=game-idea.yml`;
 const linkIdeas = a => ideas ? a.href = ideas : a.title = "This link works once the site is on GitHub";
 
-function tile(game, big) {
+function tile(game) {
   const a = document.createElement("a"), img = new Image(), name = document.createElement("b");
-  a.className = big ? "tile big" : "tile";
+  a.className = "tile";
   a.href = "play.html?game=" + encodeURIComponent(game.id);
-  img.alt = ""; img.src = `games/${game.id}/thumb.svg`;
-  const kinds = ["jpg", "png"]; // a picture can be thumb.svg, thumb.jpg or thumb.png
-  img.onerror = () => { const kind = kinds.shift(); if (kind) img.src = `games/${game.id}/thumb.${kind}`; else img.remove(); };
+  // games.js can name the picture type with thumb: "svg", "jpg" or "png". Without it, each is tried in turn.
+  const kinds = ["svg", "jpg", "png"].filter((kind, i, all) => !all.includes(game.thumb) || kind === game.thumb);
+  const next = () => { const kind = kinds.shift(); if (kind) img.src = `games/${game.id}/thumb.${kind}`; else img.remove(); };
+  img.alt = ""; img.loading = "lazy"; img.onerror = next; next();
   name.textContent = game.title;
   a.append(img, name);
   return a;
 }
 
+// Recently opened games, newest first. Storage can be blocked, damaged or out of date, so only games in the list count.
+const RECENT = "recess.recent";
+function recent() {
+  try {
+    const ids = JSON.parse(localStorage.getItem(RECENT));
+    return Array.isArray(ids) ? [...new Set(ids)].map(id => GAMES.find(g => g.id === id)).filter(Boolean).slice(0, 4) : [];
+  } catch { return []; }
+}
+function remember(game) {
+  try { localStorage.setItem(RECENT, JSON.stringify([game, ...recent().filter(g => g !== game)].slice(0, 4).map(g => g.id))); } catch {}
+}
+
 if (frame) {
   const game = GAMES.find(g => g.id === new URLSearchParams(location.search).get("game"));
-  if (!game) location.replace("index.html");
-  else {
+  // The panel over the game: loading, taking a while, or failed.
+  let failed = false;
+  const say = (text, help) => { $("loadText").textContent = text; $("loadHelp").hidden = !help; $("load").hidden = false; };
+  const fail = text => { failed = true; $("stage").classList.add("bad"); $("full").hidden = true; say(text, true); };
+  $("retry").onclick = () => location.reload();
+  if (!game) {
+    document.title = SITE_NAME;
+    $("info").hidden = $("retry").hidden = true;
+    fail("We couldn't find that game. The link may be wrong, or the game may have moved.");
+  } else {
     document.title = `${game.title} - ${SITE_NAME}`;
     $("title").textContent = game.title;
     $("about").textContent = game.about;
     $("controls").textContent = "Controls: " + game.controls;
     $("by").textContent = "Made by " + game.by;
     frame.title = game.title;
-    frame.onload = () => frame.contentWindow.focus();
-    frame.src = `games/${game.id}/index.html`;
+    const src = `games/${game.id}/index.html`, online = location.protocol !== "file:";
+    say(`Loading ${game.title}...`);
+    // Only a hint: the game keeps loading behind it and still opens when it is ready.
+    const slow = setTimeout(() => say("This is taking a while. It may still be loading, or your connection may be slow.", true), 25000);
+    const broken = () => { clearTimeout(slow); fail(`${game.title} didn't load. Check your connection and try again.`); };
+    frame.onload = () => {
+      const page = frame.contentDocument; // always empty when opened straight from a folder
+      if (failed || (page && page.URL === "about:blank")) return;
+      if (online && !page) return broken(); // the browser is showing its own error page
+      clearTimeout(slow);
+      $("load").hidden = true;
+      remember(game);
+      frame.contentWindow.focus();
+    };
+    frame.src = src;
+    if (online) fetch(src, { method: "HEAD" }).then(r => { if (!r.ok) broken(); }, () => {}); // a missing page still counts as loaded, so ask
     // Keys pressed while the page (not the game) has focus still reach the game.
     for (const kind of ["keydown", "keyup"]) addEventListener(kind, e => {
-      if (e.ctrlKey || e.metaKey || e.altKey || !/^(Space|Arrow|Key[WASD]$)/.test(e.code)) return;
+      if (failed || e.ctrlKey || e.metaKey || e.altKey || !/^(Space|Arrow|Key[WASD]$)/.test(e.code)) return;
       if (e.code === "Space" && e.target.closest && e.target.closest("a,button")) return;
       e.preventDefault();
       const w = frame.contentWindow;
@@ -53,16 +88,24 @@ if (frame) {
       if (p) p.catch(() => fill(true));
       frame.contentWindow.focus();
     };
-    grid.append(...GAMES.filter(g => g !== game).map(g => tile(g)));
   }
+  // Play next: up to two of the same type, then others. Starts after this game in the list and leaves recent ones for last.
+  const at = GAMES.indexOf(game), old = recent();
+  const rest = [...GAMES.slice(at + 1), ...GAMES.slice(0, Math.max(at, 0))].sort((a, b) => old.includes(a) - old.includes(b));
+  const same = game ? rest.filter(g => g.type === game.type && !old.includes(g)).slice(0, 2) : [];
+  grid.append(...[...same, ...rest.filter(g => !same.includes(g))].slice(0, 4).map(g => tile(g)));
 } else {
   document.title = SITE_NAME;
+  const tiles = new Map(GAMES.map(g => [g, tile(g)])); // made once, so searching does not fetch pictures again
   let type = "All";
   const draw = () => {
     const q = $("search").value.trim().toLowerCase();
     const list = GAMES.filter(g => (type === "All" || g.type === type) && `${g.title} ${g.type} ${g.about}`.toLowerCase().includes(q));
-    grid.textContent = ""; grid.append(...list.map((g, i) => tile(g, i === 0)));
+    grid.textContent = ""; grid.append(...list.map((g, i) => { const a = tiles.get(g); a.classList.toggle("big", i === 0); return a; }));
     $("none").hidden = list.length > 0;
+    const played = !q && type === "All" ? recent() : [];
+    $("recent").hidden = !played.length;
+    $("recentGrid").textContent = ""; $("recentGrid").append(...played.map(g => tile(g)));
     if (!q && type === "All") {
       const box = document.createElement("section");
       box.className = "idea";
@@ -78,7 +121,7 @@ if (frame) {
     $("types").append(b);
   }
   $("search").oninput = draw;
-  addEventListener("pageshow", draw); // going Back can restore the search text
+  addEventListener("pageshow", e => { if (e.persisted || $("search").value) draw(); }); // going Back can restore the search text
   draw();
 }
 document.querySelectorAll("[data-idea]").forEach(linkIdeas);

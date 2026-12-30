@@ -24,6 +24,8 @@ Go to **Issues**, then **New issue**, then **Game idea**.
    },
    ```
 
+   Optional: add `thumb: "jpg"` (or `"svg"`, `"png"`) to say which picture type you used. The site then loads it without guessing.
+
 5. Open the home page and check that every game still shows.
 6. Commit and push. The live site updates by itself after a minute or two.
 
