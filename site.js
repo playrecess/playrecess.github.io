@@ -88,8 +88,12 @@ if (frame) {
       if (p) p.catch(() => fill(true));
       frame.contentWindow.focus();
     };
-    grid.append(...GAMES.filter(g => g !== game).map(g => tile(g)));
   }
+  // Play next: up to two of the same type, then others. Starts after this game in the list and leaves recent ones for last.
+  const at = GAMES.indexOf(game), old = recent();
+  const rest = [...GAMES.slice(at + 1), ...GAMES.slice(0, Math.max(at, 0))].sort((a, b) => old.includes(a) - old.includes(b));
+  const same = game ? rest.filter(g => g.type === game.type && !old.includes(g)).slice(0, 2) : [];
+  grid.append(...[...same, ...rest.filter(g => !same.includes(g))].slice(0, 4).map(g => tile(g)));
 } else {
   document.title = SITE_NAME;
   const tiles = new Map(GAMES.map(g => [g, tile(g)])); // made once, so searching does not fetch pictures again
