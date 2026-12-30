@@ -10,7 +10,7 @@ Go to **Issues**, then **New issue**, then **Game idea**.
 ## Add a game
 1. Copy `games/starter` and rename the copy, for example `games/space-race`. Use lowercase letters and dashes.
 2. Build the game in that folder. It must start from `index.html`.
-3. Add a 4:3 picture named `thumb.svg` or `thumb.png` to the folder.
+3. Add a 4:3 picture named `thumb.svg`, `thumb.jpg` or `thumb.png` to the folder.
 4. Paste an entry like this into `games.js`, just above the last `];`. Keep the comma after `}`: without it the whole site stops loading.
 
    ```js

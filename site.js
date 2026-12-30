@@ -15,7 +15,8 @@ function tile(game, big) {
   a.className = big ? "tile big" : "tile";
   a.href = "play.html?game=" + encodeURIComponent(game.id);
   img.alt = ""; img.src = `games/${game.id}/thumb.svg`;
-  img.onerror = () => { img.onerror = () => img.remove(); img.src = `games/${game.id}/thumb.png`; };
+  const kinds = ["jpg", "png"]; // a picture can be thumb.svg, thumb.jpg or thumb.png
+  img.onerror = () => { const kind = kinds.shift(); if (kind) img.src = `games/${game.id}/thumb.${kind}`; else img.remove(); };
   name.textContent = game.title;
   a.append(img, name);
   return a;

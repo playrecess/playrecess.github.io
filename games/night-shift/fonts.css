@@ -1,0 +1,4 @@
+@font-face { font-family: "Courier Prime"; font-weight: 400; font-display: swap; src: url(../../fonts/courier-prime-400.woff2) format("woff2"); }
+@font-face { font-family: "Courier Prime"; font-weight: 700; font-display: swap; src: url(../../fonts/courier-prime-700.woff2) format("woff2"); }
+@font-face { font-family: "Overpass"; font-weight: 400 800; font-display: swap; src: url(../../fonts/overpass.woff2) format("woff2"); }
+@font-face { font-family: "VT323"; font-weight: 400; font-display: swap; src: url(../../fonts/vt323.woff2) format("woff2"); }

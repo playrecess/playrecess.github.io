@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Cut</title>
+<meta name="claude:search" content="A realistic 3D open-pit mining tycoon. Plan and fire blasts, haul coal, iron, copper and gold up the ramps, crush it, stockpile it and load it on the train. Upgrade trucks, excavators, crusher and train, find the bottleneck, drill test holes for rich veins and sell when prices are high. The mine is saved on the device.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#b79a78">
+<style>
+:root{--ink:#f2efe4;--dim:#b9b8a6;--bg:#1d1a16e6;--red:#d4481c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#b79a78;color:var(--ink);font:500 15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,#0000 60%,#0007 130%)}
+.tb{position:absolute;top:calc(10px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--r));display:flex;align-items:center;gap:8px;pointer-events:none}.tb button{pointer-events:auto}
+#sc{background:var(--bg);border-radius:12px;min-height:48px;padding:6px 14px;font-variant-numeric:tabular-nums;line-height:1.15}#sc b{display:block;font-size:21px;font-weight:750;white-space:nowrap}#sc span{color:var(--dim);font-size:13px;white-space:nowrap}.sp{flex:1}
+.ic{width:48px;height:48px;flex:none;border-radius:12px;background:var(--bg);display:grid;place-items:center;padding:0;font-weight:700}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ic svg{width:23px;height:23px}
+#msg{position:absolute;left:50%;top:calc(70px + var(--t));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;background:var(--bg);border-radius:10px;padding:8px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#msg.on{opacity:1}
+#dock{position:absolute;left:calc(10px + var(--l));right:calc(10px + var(--r));bottom:calc(10px + var(--b));max-width:440px;margin:auto;display:grid;gap:8px;pointer-events:none}#dock>*{pointer-events:auto}
+#card{background:var(--bg);border-radius:14px;padding:12px 14px;display:grid;gap:10px}#cT{font-weight:650}#cS{color:var(--dim);font-size:14px;margin-top:1px}#cB{display:flex;gap:8px}#cB:empty{display:none}
+.b{flex:1;min-height:46px;border-radius:11px;background:#ffffff1c;padding:0 12px;font-weight:650}.b.p{background:var(--ink);color:#1d1a16}.b.f{background:var(--red);color:#fff;font-size:18px;font-weight:750}.b:disabled{opacity:.45}
+#prog{height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}#prog i{display:block;height:100%;background:#f0a92b;width:0}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#tabs button{background:var(--bg);border-radius:12px;min-height:48px;font-weight:650;display:flex;gap:8px;align-items:center;justify-content:center}#tabs em{font-style:normal;background:#f0a92b;color:#1d1a16;border-radius:9px;padding:0 7px;font-size:13px;font-weight:750;line-height:20px}
+.sh{position:absolute;inset:auto 0 0 0;margin:auto;max-width:520px;max-height:74%;background:#1d1a16f8;border-radius:18px 18px 0 0;display:flex;flex-direction:column;padding-bottom:var(--b)}.sh header{display:flex;align-items:center;padding:14px 10px 6px 18px}.sh header h2{flex:1;font-size:22px;margin:0}.sh .in{overflow:auto;padding:0 18px 18px;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.sh h3{font-size:14px;color:var(--dim);font-weight:600;margin:16px 0 4px}.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff14}.row>div{flex:1;min-width:0}.row b{display:block}.row small{color:var(--dim);font-size:13px;display:block}.row .b{flex:none;min-width:96px;font-variant-numeric:tabular-nums}
+.use{display:grid;grid-template-columns:96px 1fr 44px;gap:6px 10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}.use u{text-decoration:none;height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden;display:block}.use u i{display:block;height:100%;background:#9fb0b8}.use .hot i{background:#f0a92b}.use span:nth-child(3n){text-align:right;color:var(--dim)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}.row canvas{width:84px;height:34px;flex:none}
+.ov{position:absolute;inset:0;display:grid;place-items:end center;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(18px + var(--b)) calc(16px + var(--l));pointer-events:none}
+.ov>div{pointer-events:auto;background:#1d1a16f5;border-radius:16px;padding:22px;width:100%;max-width:410px;max-height:100%;overflow:auto}
+h1{font-size:44px;line-height:1;margin:0 0 8px;font-weight:800;letter-spacing:-.025em}h2{font-size:32px;line-height:1.1;margin:0 0 6px}
+.ov p{margin:0 0 16px;color:var(--dim)}
+.go{display:block;background:var(--red);color:#fff;border-radius:12px;min-height:54px;width:100%;padding:0 20px;font-size:17px;font-weight:700}.go:disabled{background:#4c5147;color:var(--dim)}
+.go+.go,.sec{background:#ffffff1c;margin-top:8px}
+@media(min-width:760px){.ov{place-items:end start;padding-left:44px;padding-bottom:40px}}
+@media(max-height:480px){.ov>div{padding:14px 18px}h1{font-size:30px}#dock{margin:0 0 0 auto;max-width:330px}.sh{max-height:92%}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The mine. Drag to look around, pinch or scroll to zoom, tap a marked block to plan a blast."></canvas><div id="vig"></div>
+<div id="hud" class="tb" hidden><div id="sc"><b id="hC">$0</b><span id="hR"></span></div><div class="sp"></div>
+ <button class="ic" id="bFast" aria-label="Game speed" aria-pressed="false">1×</button>
+ <button class="ic" id="bSnd" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path class="on" d="M16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+ <button class="ic" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+<div id="msg" role="status"></div>
+<div id="dock" hidden><div id="card"><div><div id="cT"></div><div id="cS"></div></div><div id="prog" hidden><i></i></div><div id="cB"></div></div>
+ <div id="tabs"><button id="bUp">Upgrades<em id="nUp" hidden></em></button><button id="bMk">Market</button></div></div>
+<div id="upS" class="sh" hidden><header><h2>Upgrades</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in"><h3>How busy each step is</h3><div class="use" id="use"></div><p id="hint" style="margin:10px 0 0;color:var(--dim);font-size:14px"></p><div id="upL"></div></div></div>
+<div id="mkS" class="sh" hidden><header><h2>Market</h2><button class="ic" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div class="in"><p style="margin:0;color:var(--dim);font-size:14px">The train takes whatever is set to Sell, dearest first. Hold an ore to wait for a better price.</p><div id="mkL"></div></div></div>
+<div id="menu" class="ov"><div><h1>Deep Cut</h1><p id="mP">Blast, load, haul, crush, sell. Dig an open-pit mine from the topsoil down to the gold.</p>
+ <button class="go" id="bPlay" disabled>Surveying the site…</button><button class="go sec" id="bNew" hidden>Start a new mine</button></div></div>
+<div id="over" class="ov" hidden><div><h2>Mine worked out</h2><p id="oP"></p><button class="go" id="bNext">Open the next mine</button><button class="go sec" id="bStay">Look around</button></div></div>
+<div id="fail" class="ov" hidden><div><h2>Couldn't start</h2><p id="fText"></p></div></div>
+<script type="module">
+/* ---------- CORE: the whole mine as a simulation. No rendering in here. ---------- */
+const M = 14, CS = 3, BH = 1.5, LV = 5, GATE = 1 + 13 * M; // cells per side (outer ring is the rim), cell size, bench height, benches
+const cx = (i) => ((i % M) - 6.5) * CS, cz = (i) => (((i / M) | 0) - 6.5) * CS;
+const DIR = [1, M, -1, -M], back = (d) => (d + 2) % 4;
+const ORE = [
+  { k: "waste", n: "Waste rock", p: 0 }, { k: "coal", n: "Coal", p: 16 }, { k: "iron", n: "Iron ore", p: 34 }, { k: "copper", n: "Copper ore", p: 85 }, { k: "gold", n: "Gold ore", p: 240 },
+];
+const MIXES = [[0.34, 0.56, 0.10, 0, 0], [0.30, 0.28, 0.42, 0, 0], [0.28, 0, 0.44, 0.28, 0], [0.26, 0, 0.12, 0.47, 0.15], [0.22, 0, 0, 0.36, 0.42]];
+const BLOCK = 240;
+const UP = {
+  trucks: { g: "Fleet", n: "Haul truck", d: "One more truck on the road", max: 9, c: 3000, m: 1.7 },
+  payload: { g: "Fleet", n: "Bigger truck beds", d: "Each load carries 35% more", max: 6, c: 5000, m: 1.75 },
+  engine: { g: "Fleet", n: "Stronger engines", d: "Trucks drive 18% faster", max: 5, c: 5000, m: 1.8 },
+  diggers: { g: "Fleet", n: "Excavator", d: "Loads a second place at once", max: 3, c: 22000, m: 4.5 },
+  bucket: { g: "Fleet", n: "Bigger buckets", d: "Excavators load 35% faster", max: 7, c: 4000, m: 1.7 },
+  drill: { g: "Blasting", n: "Faster drill", d: "Drills holes 40% faster", max: 5, c: 3000, m: 1.8 },
+  shot: { g: "Blasting", n: "Bigger blasts", d: "One more block per blast", max: 7, c: 4000, m: 1.6 },
+  foreman: { g: "Blasting", n: "Blast foreman", d: "Plans and fires blasts for you", max: 1, c: 50000, m: 1 },
+  crusher: { g: "Plant", n: "Faster crusher", d: "Crushes 40% more per minute", max: 8, c: 4000, m: 1.65 },
+  yard: { g: "Plant", n: "Larger stockpiles", d: "Doubles room for each ore", max: 5, c: 4000, m: 1.8 },
+  train: { g: "Plant", n: "Longer train", d: "One more wagon on every train", max: 8, c: 3500, m: 1.6 },
+};
+const START = { trucks: 1, diggers: 1 };
+class Mine {
+  constructor(seed = (Math.random() * 2e9) | 0, site = 1) {
+    const S = M * M; this.seed = seed || 1; this.r = this.seed % 2147483646 + 1; this.site = site; this.on = () => {}; this.time = 0;
+    this.depth = new Uint8Array(S); this.rub = new Float32Array(S); this.maxD = new Uint8Array(S); this.ramp = new Array(S).fill(null); this.known = new Uint8Array(S * LV); this.type = new Uint8Array(S * LV); this.grade = new Float32Array(S * LV); this.wear = new Float32Array(S);
+    for (let i = 0; i < S; i++) { const c = i % M, r = (i / M) | 0, g = Math.min(c, r, M - 1 - c, M - 1 - r); this.maxD[i] = Math.min(g, LV); }
+    this.land = [];
+    for (let k = 0; k < LV; k++) {
+      const a = k + 1, b = M - 2 - k, n = b - a + 1 >= 6 ? 4 : 2, at = [(j) => a + (b - j) * M, (j) => a + j + a * M, (j) => b + (a + j) * M, (j) => b - j + b * M][k % 4], f = [3, 0, 1, 2][k % 4];
+      this.land.push(at(0)); this.maxD[at(0)] = k; for (let j = 1; j <= n; j++) this.ramp[at(j)] = { k, j, n, f };
+    }
+    this.geology();
+    this.cash = 1500; this.up = {}; for (const k in UP) this.up[k] = START[k] || 0; this.stock = [0, 0, 0, 0, 0]; this.hopper = []; this.sell = [false, true, true, true, true];
+    this.mul = [0, 1, 1, 1, 1]; this.aim = [0, 1, 1, 1, 1]; this.hist = [0, 1, 2, 3, 4].map(() => []); this.pT = 0; this.earned = 0; this.moved = 0; this.wasteT = 0; this.sold = [0, 0, 0, 0, 0]; this.recent = []; this.news = "";
+    this.plan = []; this.shot = null; this.rig = { x: -13.5, z: 19.5, a: 0, path: null, s: 0, st: "idle", t: 0 }; this.trucks = []; this.diggers = []; this.train = { st: "away", t: 4, load: [0, 0, 0, 0, 0], n: 0 }; this.use = { drill: 0, dig: 0, haul: 0, wait: 0, crush: 0, train: 0 }; this.autoT = 0; this.fleet();
+  }
+  rnd() { this.r = (this.r * 16807) % 2147483647; return (this.r - 1) / 2147483646; }
+  geology() {
+    const S = M * M; for (let k = 0; k < LV; k++) {
+      /* smooth random fields, ranked, so every bench has the intended share of each rock in connected patches */
+      const f = [0, 1, 2, 3, 4].map(() => Array.from({ length: 5 }, () => [this.rnd() * M, this.rnd() * M, 1.6 + this.rnd() * 2.4, 0.6 + this.rnd()])), mix = MIXES[k], cells = []; for (let i = 0; i < S; i++) if (this.maxD[i] > k) cells.push(i);
+      const left = mix.map((v) => Math.round(v * cells.length)); const sc = []; for (const i of cells) for (let t = 0; t < 5; t++) if (mix[t]) { let s = this.rnd() * 0.25; for (const [x, z, w, a] of f[t]) s += a * Math.exp(-((i % M - x) ** 2 + (((i / M) | 0) - z) ** 2) / (w * w)); sc.push([s, i, t]); } sc.sort((a, b) => b[0] - a[0]);
+      const done = new Set(); for (const [s, i, t] of sc) { if (done.has(i) || left[t] <= 0) continue; left[t]--; done.add(i); this.type[i * LV + k] = t; this.grade[i * LV + k] = t ? Math.min(1.6, 0.65 + s * 0.4 + this.rnd() * 0.25) : 0; }
+      for (const i of cells) { if (!done.has(i)) this.grade[i * LV + k] = 0; if (k === 0) this.known[i * LV] = 1; }
+    }
+    /* the first cut is always worth something */
+    const s = this.land[0] - M; for (const i of [s, s - M]) { this.type[i * LV] = 1; this.grade[i * LV] = 1; }
+  }
+  /* numbers that follow from upgrades */
+  get payload() { return 40 * Math.pow(1.35, this.up.payload); } get speed() { return 5 * Math.pow(1.18, this.up.engine); } get bucket() { return 14 * Math.pow(1.35, this.up.bucket); } get passT() { return 1.9; }
+  get drillT() { return 4.5 / Math.pow(1.4, this.up.drill); } get shotN() { return 2 + this.up.shot; } get crushR() { return 4 * Math.pow(1.42, this.up.crusher); } get hopCap() { return Math.max(110, this.payload * 2.6); } get cap() { return 300 * Math.pow(2, this.up.yard); } get wagons() { return 2 + this.up.train; } get trainCap() { return this.wagons * 40 * Math.pow(1.14, this.up.train); }
+  price(t) { return ORE[t].p * this.mul[t] * (1 + (this.site - 1) * 0.6); }
+  cost(k) { const u = UP[k]; return this.up[k] >= u.max ? Infinity : Math.round((u.c * Math.pow(u.m, this.up[k] - (START[k] || 0))) / 100) * 100; }
+  buy(k) { const c = this.cost(k); if (c > this.cash) return false; this.cash -= c; this.up[k]++; this.fleet(); this.on("buy", k); return true; }
+  fleet() {
+    while (this.trucks.length < this.up.trucks) { const n = this.trucks.length; this.trucks.push({ id: n, x: -20.5, z: 24 + n * 0.01, a: 0, st: "idle", load: 0, t: 0, type: 0, grade: 0, path: null, s: 0, v: 0, dig: null, bed: 0, stuck: 0, yard: true, wait: false }); this.park(this.trucks[n], true); }
+    while (this.diggers.length < this.up.diggers) this.diggers.push({ id: this.diggers.length, x: -14.5 + this.diggers.length * 2.4, z: 20.4, a: Math.PI / 2, st: "idle", t: 0, target: -1, stand: -1, path: null, s: 0, truck: null, pass: 0 });
+  }
+  /* ---- ground ---- */
+  isRamp(i) { const r = this.ramp[i]; return r && this.depth[i] === r.k + 1 ? r : null; }
+  edge(i, d) { if (this.rub[i] > 0) return null; const r = this.isRamp(i); if (!r) return this.depth[i]; if (d === r.f) return r.k + r.j / r.n; if (d === back(r.f)) return r.k + (r.j - 1) / r.n; return null; }
+  nb(i, d) { const c = i % M; if ((d === 0 && c === M - 1) || (d === 2 && c === 0)) return -1; const j = i + DIR[d]; return j < 0 || j >= M * M ? -1 : j; }
+  flood(from, block) {
+    const D = new Int16Array(M * M).fill(-1), P = new Int16Array(M * M).fill(-1), q = [from]; D[from] = 0;
+    for (let h = 0; h < q.length; h++) { const i = q[h]; for (let d = 0; d < 4; d++) { const j = this.nb(i, d); if (j < 0 || D[j] >= 0 || (block && block.has(j))) continue; const a = this.edge(i, d), b = this.edge(j, back(d)); if (a === null || b === null || Math.abs(a - b) > 1e-6) continue; D[j] = D[i] + 1; P[j] = i; q.push(j); } }
+    return { D, P };
+  }
+  ground(x, z) { const c = Math.max(0, Math.min(M - 1, Math.floor(x / CS + 7))), r = Math.max(0, Math.min(M - 1, Math.floor(z / CS + 7))), i = c + r * M; if (z > 21 || Math.abs(x) > 21) return 0; const p = this.isRamp(i); if (!p) return -this.depth[i] * BH; const u = p.f === 0 ? x - cx(i) : p.f === 2 ? cx(i) - x : p.f === 1 ? z - cz(i) : cz(i) - z; return -BH * (p.k + (p.j - 0.5 + u / CS) / p.n); }
+  cellAt(x, z) { const c = Math.floor(x / CS + 7), r = Math.floor(z / CS + 7); return c < 0 || r < 0 || c >= M || r >= M ? -1 : c + r * M; }
+  base() { let h = 0; for (let i = 0; i < M * M; i++) h = (Math.imul(h, 31) + this.depth[i] * 2 + (this.rub[i] > 0 ? 1 : 0)) | 0; if (this.fh !== h || !this.fc) { this.fh = h; this.fc = this.flood(GATE); } return this.fc; }
+  /* why a block can or can't be blasted next; plan: blocks already chosen */
+  check(i, plan = this.plan) {
+    const k = this.depth[i]; if (this.maxD[i] === 0) return "Outside the mine"; if (this.rub[i] > 0) return "Already blasted"; if (this.shot && this.shot.cells.includes(i)) return "Being drilled";
+    if (k >= this.maxD[i]) return k === LV ? "Bottom of the mine" : this.land.includes(i) ? "This is the haul road" : "Finished: this wall has to stay";
+    const has = (j) => plan.includes(j), c = i % M;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const j = i + a + b * M; if (j !== i && this.depth[j] < k && this.depth[j] < this.maxD[j]) return "Dig the blocks around it first"; }
+    const R = this.ramp[i], F = this.base(); if (R && R.k === k) { const p = i - DIR[R.f]; if (R.j === 1 ? F.D[p] < 0 || this.depth[p] !== k : !(this.isRamp(p) || has(p))) return "The ramp is dug from the top down"; }
+    else { let ok = false; for (let d = 0; d < 4; d++) { const j = this.nb(i, d); if (j >= 0 && ((F.D[j] >= 0 && this.edge(j, back(d)) === k + 1) || (has(j) && this.depth[j] === k && !(this.ramp[j] && this.ramp[j].k === k && !(this.ramp[j].j === this.ramp[j].n && j + DIR[this.ramp[j].f] === i))))) ok = true; } if (!ok) return k === 0 || !this.isRamp(this.land[k] + DIR[[3, 0, 1, 2][k % 4]]) ? "Dig the ramp down first" : "Trucks can't reach it yet"; }
+    /* the haul road must survive */
+    const B = new Set(plan); B.add(i); if (this.shot) for (const j of this.shot.cells) B.add(j); const G = this.flood(GATE, B);
+    for (let q = 0; q < LV; q++) { const l = this.land[q]; if (this.depth[l] === q && F.D[l] >= 0 && G.D[l] < 0) return "Trucks need this for the haul road"; let e = l; for (let j = 0; j < 4; j++) { const n = e + DIR[[3, 0, 1, 2][q % 4]]; if (!this.isRamp(n) || this.ramp[n].k !== q) break; e = n; } if (e !== l && F.D[e] >= 0 && G.D[e] < 0) return "Trucks need this for the haul road"; }
+    return this.clears(B) ? "" : "Trucks couldn't get back in";
+  }
+  /* play the clean-up forward: with these blocks blasted too, can every one still be reached and loaded? */
+  clears(B) {
+    const D = this.depth.slice(), R = this.rub.slice(); let ok = true; for (const i of B) this.rub[i] = 1; let left = 0; for (let i = 0; i < M * M; i++) if (this.rub[i] > 0) left++;
+    while (left) { const F = this.flood(GATE); let n = 0; const done = []; for (let i = 0; i < M * M; i++) { if (!(this.rub[i] > 0)) continue; for (let e = 0; e < 4; e++) { const j = this.nb(i, e); if (j < 0 || F.D[j] < 0) continue; const h = this.edge(j, back(e)), k = this.depth[i]; if (h === null || h < k - 1e-6 || h > k + 1 + 1e-6) continue; done.push(i); break; } } for (const i of done) { this.rub[i] = 0; this.depth[i]++; n++; } left -= n; if (!n) { ok = false; break; } }
+    this.depth.set(D); this.rub.set(R); return ok;
+  }
+  toggle(i) { const p = this.plan.indexOf(i); if (p >= 0) { const old = this.plan.slice(); old.splice(p, 1); this.plan = []; for (const j of old) if (!this.check(j)) this.plan.push(j); return ""; } const w = this.check(i); if (w) return w; if (this.plan.length >= this.shotN) return `Your blast holds ${this.shotN} blocks`; this.plan.push(i); return ""; }
+  options() { const o = []; for (let i = 0; i < M * M; i++) if (this.maxD[i] && !this.check(i)) o.push(i); return o; }
+  top(i) { return i * LV + this.depth[i]; }
+  worth(i) { const a = this.top(i), t = this.type[a]; return this.known[a] ? ORE[t].p * this.grade[a] : 10; }
+  /* the foreman's choice, also behind the "Suggest" button */
+  suggest() {
+    this.plan = []; while (this.plan.length < this.shotN) {
+      let best = -1, bs = -1e9; for (const i of this.options()) { if (this.plan.includes(i)) continue; const k = this.depth[i], R = this.ramp[i], a = this.top(i); let s = this.worth(i) + (R && R.k === k ? 60 + k * 40 : 0) + k * 6; if (k + 1 < this.maxD[i]) for (let q = k + 1; q < this.maxD[i]; q++) if (this.known[i * LV + q]) s += ORE[this.type[i * LV + q]].p * 0.12; else s += 6; if (this.land.some((l, n) => n === k + 1 && this.near(i, l))) s += 40; if (s > bs) { bs = s; best = i; } }
+      if (best < 0) break; this.plan.push(best);
+    } return this.plan.length;
+  }
+  near(i, l) { return Math.abs((i % M) - (l % M)) + Math.abs(((i / M) | 0) - ((l / M) | 0)) <= 3; }
+  survey(i) { const c = this.surveyCost(i); if (!c || c > this.cash) return false; this.cash -= c; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const j = i + a + b * M; for (let k = 0; k < this.maxD[j]; k++) this.known[j * LV + k] = 1; } this.on("survey", i); return true; }
+  surveyCost(i) { let n = 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const j = i + a + b * M; for (let k = this.depth[j]; k < this.maxD[j]; k++) if (!this.known[j * LV + k]) n += (k + 1) * (k + 1); } return n * 60; }
+  go() { if (this.shot || !this.plan.length) return false; this.shot = { cells: this.plan.slice(), holes: this.plan.map(() => 0), at: 0, st: "drill", t: 0 }; this.plan = []; this.rig.st = "idle"; return true; }
+  fire() { const s = this.shot; if (!s || s.st !== "ready") return false; s.st = "clear"; s.t = 0; for (const t of this.trucks) if (!t.yard || t.st === "toLoad") t.replan = true; for (const d of this.diggers) if (s.cells.includes(d.stand)) this.drop(d); return true; }
+  /* ---- routes: points {x,z,r} with a lane to the right, rounded, measured ---- */
+  route(cells, pre, post, lane = 0.62) {
+    const P = cells.map((i) => [cx(i), cz(i)]), O = []; for (let i = 0; i < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; O.push([P[i][0] - (dz / l) * lane, P[i][1] + (dx / l) * lane]); }
+    return this.line([...pre, ...O, ...post]);
+  }
+  line(p) {
+    let q = p.filter((a, i) => !i || a[2] || Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) > 0.25); for (let n = 0; n < 2; n++) { const o = [q[0]]; for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1]; if (a[2] || b[2]) { if (i) o.push(a); o.push(b); continue; } o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(q[q.length - 1]); q = o; }
+    const L = [0]; for (let i = 1; i < q.length; i++) L.push(L[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1])); return { p: q, L, len: L[L.length - 1], i: 0 };
+  }
+  follow(o, step) { const P = o.path; o.s = Math.min(P.len, o.s + step); while (P.i < P.p.length - 2 && P.L[P.i + 1] < o.s) P.i++; const a = P.p[P.i], b = P.p[P.i + 1] || a, l = P.L[P.i + 1] - P.L[P.i] || 1, t = Math.min(1, Math.max(0, (o.s - P.L[P.i]) / l)); o.x = a[0] + (b[0] - a[0]) * t; o.z = a[1] + (b[1] - a[1]) * t; if (step > 0 && P.i + 1 < P.p.length && l > 1e-3) { let h = Math.atan2(b[1] - a[1], b[0] - a[0]); if (b[2]) h += Math.PI; this.turn(o, h, step * 0.9); } return o.s >= P.len - 1e-6; }
+  turn(o, h, m) { let d = h - o.a; d = Math.atan2(Math.sin(d), Math.cos(d)); o.a += Math.max(-m, Math.min(m, d)); return Math.abs(d) < 0.03; }
+  blocked() { return this.shot && this.shot.st === "clear" ? new Set(this.shot.cells) : null; }
+  way(from, to) { const F = this.flood(from, this.blocked()); if (F.D[to] < 0) return null; const c = [to]; while (c[0] !== from) c.unshift(F.P[c[0]]); return c; }
+  startCell(o) { if (o.yard) return GATE; let i = this.cellAt(o.x, o.z); if (i >= 0 && this.rub[i] === 0) return i; let b = GATE, bd = 1e9; for (let j = 0; j < M * M; j++) { const d = Math.hypot(cx(j) - o.x, cz(j) - o.z); if (this.rub[j] === 0 && d < bd) { bd = d; b = j; } } return b; }
+  park(t, now) { const n = t.id, p = [-22.5 - (n % 3) * 2.2, 23.6 + ((n / 3) | 0) * 3]; if (now) { t.x = p[0]; t.z = p[1]; t.a = 0; t.yard = true; } return p; }
+  toDig(t, d) { const from = this.startCell(t), w = this.way(from, d.stand); if (!w) return false; const s = d.stand, u = d.dir, px = cx(s) - (u === 0 ? 1 : u === 2 ? -1 : 0) * 0.92, pz = cz(s) - (u === 1 ? 1 : u === 3 ? -1 : 0) * 0.92; t.path = this.route(w.slice(0, -1), t.yard ? this.outOf(t) : [[t.x, t.z]], [[px, pz]]); t.s = 0; t.dig = d; t.st = "toLoad"; t.replan = false; return true; }
+  toDump(t) { const w = this.way(this.startCell(t), GATE); if (!w) return false; t.path = this.route(w, [[t.x, t.z]], t.type ? [[-17, 22.4], [-15.4, 23.8], [-12.4, 23.9]] : [[-17.6, 21.2], [-19, 22], [-20.6, 21.6]]); t.s = 0; t.st = "toDump"; t.dig = null; t.replan = false; return true; }
+  outOf(t) { return t.x < -21 && t.z < 21 ? [[t.x, t.z], [-22.6, t.z + 1.2], [-21.8, 18.6], [-19.8, 20.2], [-17.2, 21.1]] : t.x > -12 ? [[t.x, t.z], [t.x - 0.2, 22.9], [t.x - 1.6, 21.9], [-15, 21.7]] : [[t.x, t.z], [-19.4, 22.4], [-16.6, 21.5]]; }
+  /* from the head of the line into a free bay, the last stretch in reverse */
+  toBay(t) { const o = t.type ? 1 : 0, b = [0, 1].find((n) => !this.trucks.some((q) => q !== t && q.bay === n + o * 2 && (q.st === "bay" || q.st === "dump" || q.st === "leave" || (q.st !== "toDump" && Math.hypot(q.x - q.bx, q.z - q.bz) < 2.4)))); if (b === undefined) return false; t.bay = b + o * 2; const x = o ? [-8.7, -5.3][b] : -25.4, z = o ? 25.5 : [11.4, 15.2][b]; t.bx = x; t.bz = z; t.path = this.line(o ? [[t.x, t.z], [x - 1.6, 24], [x + 0.3, 23.4], [x + 0.7, 22.3], [x, z, 1]] : [[t.x, t.z], [-22.6, 19.8], [-23.6, z + 1.6], [-22.9, z + 0.1], [-21.9, z - 0.5], [x, z, 1]]); t.s = 0; t.st = "bay"; return true; }
+  assign(t) { let b = null, bs = 1e9; for (const d of this.diggers) { if (d.target < 0) continue; const n = this.trucks.filter((q) => q !== t && q.dig === d).length, s = n + (d.st === "move" ? 0.5 : 0); if (s < bs) { bs = s; b = d; } } return b && this.toDig(t, b); }
+  drop(d) { for (const t of this.trucks) if (t.dig === d) { if (t.st === "loading" && t.load > 0) this.toDump(t) || (t.replan = true); else { t.dig = null; t.st = "idle"; t.path = null; t.t = 0; } } d.truck = null; d.target = -1; d.stand = -1; d.st = "idle"; d.path = null; }
+  /* ---- one step ---- */
+  step(dt) {
+    this.time += dt; const E = Math.exp(-dt / 25), U = this.use, u = (k, v) => (U[k] = U[k] * E + (1 - E) * v); this.stepShot(dt, u); this.stepDiggers(dt, u); this.stepTrucks(dt, u); this.stepPlant(dt, u); this.stepMarket(dt);
+    if (this.up.foreman && !this.shot && (this.autoT -= dt) <= 0) { this.autoT = 1.5; let back = 0; for (let i = 0; i < M * M; i++) if (this.rub[i] > 0) back++; if (back < this.up.diggers * 2 + 1 && !this.plan.length && this.suggest()) this.go(); }
+  }
+  stepShot(dt, u) {
+    const s = this.shot, r = this.rig; let busy = 0;
+    if (s && s.st === "drill") {
+      busy = 1; const c = s.cells[s.at]; if (r.st === "idle") { let w = null; const f = this.startCell({ x: r.x, z: r.z, yard: r.z > 20.9 }); w = this.way(f, c); if (!w) { for (let d = 0; d < 4 && !w; d++) { const j = this.nb(c, d); if (j >= 0) w = this.way(f, j); } if (w) w.push(c); } r.path = w ? this.route(w, [[r.x, r.z]], [], 0) : this.line([[r.x, r.z], [cx(c), cz(c)]]); r.s = 0; r.st = "move"; }
+      else if (r.st === "move") { if (this.follow(r, dt * (3.4 + this.up.drill * 0.5))) { r.st = "drill"; r.t = 0; } }
+      else { r.t += dt; s.holes[s.at] = Math.min(1, r.t / this.drillT); if (r.t >= this.drillT) { this.on("drilled", c); s.at++; r.st = "idle"; if (s.at >= s.cells.length) { s.st = "ready"; s.t = 0; r.st = "leave"; } } }
+    } else if (r.st === "leave" && s) { const f = this.cellAt(r.x, r.z); if (!r.path || r.goal !== s) { const B = new Set(s.cells), F = this.flood(f < 0 ? GATE : f); let b = -1, bd = 99; for (let j = 0; j < M * M; j++) { if (F.D[j] > 0 && F.D[j] < bd && s.cells.every((c) => Math.max(Math.abs((c % M) - (j % M)), Math.abs(((c / M) | 0) - ((j / M) | 0))) >= 2)) { bd = F.D[j]; b = j; } } r.goal = s; let w = b >= 0 ? this.way(f, b) : null; if (!w) { r.path = this.line([[r.x, r.z], [cx(GATE) + 3, cz(GATE)]]); } else r.path = this.route(w, [[r.x, r.z]], [], 0); r.s = 0; } if (this.follow(r, dt * 4.5)) { r.st = "idle"; r.path = null; } }
+    if (s && s.st === "ready") { s.t += dt; if (this.up.foreman && s.t > 1.2) this.fire(); }
+    if (s && s.st === "clear") {
+      s.t += dt; const inn = (o) => s.cells.includes(this.cellAt(o.x, o.z)); const wait = this.trucks.some(inn) || this.diggers.some(inn) || inn(r) || (r.st === "leave" && s.t < 8);
+      if ((!wait && s.t > 1.1) || s.t > 30) { for (const o of [...this.trucks, ...this.diggers, r]) if (inn(o)) { o.x = cx(GATE) + 3; o.z = cz(GATE); o.path = null; if (o === r) o.st = "idle"; else if (this.trucks.includes(o)) { o.st = "idle"; o.dig = null; o.yard = true; o.t = 0; } else this.drop(o); } s.cells.forEach((c, n) => { this.rub[c] = BLOCK; this.on("blast", c, n); }); this.shot = null; this.rig.st = "idle"; this.rig.path = null; for (const t of this.trucks) if (t.st === "toLoad" || t.st === "toDump") t.replan = true; this.on("ground"); }
+    }
+    u("drill", busy);
+  }
+  stepDiggers(dt, u) {
+    let busy = 0; const BL = this.blocked();
+    for (const d of this.diggers) {
+      if (d.target < 0) {
+        if ((d.t -= dt) > 0) continue; d.t = 0.4; const F = this.flood(GATE, BL); let b = null, bs = 1e9;
+        for (let i = 0; i < M * M; i++) { if (!(this.rub[i] > 0) || this.diggers.some((q) => q.target === i)) continue; for (let e = 0; e < 4; e++) { const j = this.nb(i, e); if (j < 0 || F.D[j] < 0 || (BL && BL.has(j)) || this.diggers.some((q) => q !== d && q.stand === j)) continue; const h = this.edge(j, back(e)), k = this.depth[i]; if (h === null || h < k - 1e-6 || h > k + 1 + 1e-6) continue; const s = F.D[j] + (k + 1 - h) * 6 - this.worth(i) * 0.02; if (s < bs) { bs = s; b = [i, j, back(e)]; } } }
+        if (!b) { d.st = "idle"; continue; } d.target = b[0]; d.stand = b[1]; d.dir = b[2]; const w = this.way(d.z > 20.9 ? GATE : this.startCell(d), d.stand) || [d.stand], q = d.dir; d.path = this.route(w.slice(0, -1), [[d.x, d.z]], [[cx(d.stand) + (q === 0 ? 0.5 : q === 2 ? -0.5 : 0), cz(d.stand) + (q === 1 ? 0.5 : q === 3 ? -0.5 : 0)]], 0); d.s = 0; d.st = "move"; d.t = 0; d.truck = null; continue;
+      }
+      if (d.st === "move") { if (this.follow(d, dt * 2.6)) d.st = "face"; continue; }
+      if (d.st === "face") { if (this.turn(d, [0, Math.PI / 2, Math.PI, -Math.PI / 2][d.dir], dt * 2.5)) { d.st = "dig"; d.t = 0; } continue; }
+      if ((d.chk = (d.chk || 0) - dt) <= 0) { d.chk = 3; if (this.flood(GATE, BL).D[d.stand] < 0) { this.drop(d); d.t = 0; continue; } }
+      const t = d.truck; if (!t) { d.t = Math.min(d.t + dt, this.passT * 0.5); continue; }
+      busy += 1 / this.diggers.length; d.t += dt; if (d.t >= this.passT) {
+        d.t = 0; d.pass++; const a = d.target * LV + this.depth[d.target], m = Math.min(this.bucket, this.rub[d.target], this.payload - t.load); t.load += m; t.type = this.type[a]; t.grade = this.grade[a]; this.rub[d.target] -= m; this.on("scoop", d.target, d);
+        if (this.rub[d.target] < 0.01) { const i = d.target; this.rub[i] = 0; this.depth[i]++; this.moved++; if (this.depth[i] < this.maxD[i]) this.known[i * LV + this.depth[i]] = 1; this.toDump(t); this.drop(d); d.t = 0; this.on("cleared", i); this.on("ground"); }
+        else if (t.load >= this.payload - 0.01) { d.truck = null; this.toDump(t); }
+      }
+    }
+    u("dig", busy);
+  }
+  stepTrucks(dt, u) {
+    let run = 0, wait = 0; const T = this.trucks, G = 2.75;
+    for (const t of T) {
+      t.wait = false; if (t.replan && t.path) { if (t.st === "toLoad") { if (!t.dig || t.dig.target < 0 || !this.toDig(t, t.dig)) { t.st = "idle"; t.dig = null; t.path = null; } } else if (t.st === "toDump" && !t.yard) this.toDump(t); t.replan = false; }
+      if (t.st === "idle") { wait++; if (t.load > 0 && this.toDump(t)) continue; if ((t.t -= dt) <= 0) { t.t = 0.5; if (!this.assign(t) && t.yard && !t.home && Math.hypot(t.x - this.park(t)[0], t.z - this.park(t)[1]) > 1) { const p = this.park(t); t.path = this.line(t.x > -12 ? [[t.x, t.z], [t.x - 0.2, 22.7], [t.x - 1.6, 21.7], [-16, 21.4], [-19, 21.8], p] : [[t.x, t.z], [-21, 20.5], p]); t.s = 0; t.home = true; } if (t.st === "idle" && !t.home && !t.yard && !t.home) { const w = this.way(this.startCell(t), GATE); if (w) { t.path = this.route(w, [[t.x, t.z]], [[-17.5, 21.6], [-20, 23], this.park(t)]); t.s = 0; t.home = true; } } } if (t.st === "idle" && t.home && t.path) { if (this.follow(t, this.speed * dt)) { t.home = false; t.yard = true; t.path = null; } if (t.z > 21) t.yard = true; } else if (t.st !== "idle") t.home = false; continue; }
+      if (t.st === "bay") { run++; const m = t.path.len - t.s, v = m < 2.9 ? 2.1 : this.speed * 0.7; t.v = v; if (this.follow(t, v * dt)) { t.st = "dump"; t.t = 0; t.v = 0; } t.yard = true; continue; }
+      if (!t.path && t.st !== "loading" && t.st !== "dump" && t.st !== "leave") { t.st = "idle"; continue; }
+      if (t.st === "toLoad" || t.st === "toDump") {
+        /* line up behind trucks heading for the same place, and don't drive into the one in front */
+        const same = T.filter((q) => q !== t && (t.st === "toLoad" ? q.dig === t.dig && (q.st === "toLoad" || q.st === "loading") : q.st === "toDump" && !q.type === !t.type)), mine = t.path.len - t.s, ahead = same.filter((q) => (q.path && q.st !== "loading" ? q.path.len - q.s : 0) < mine - 1e-6 || (q.path && Math.abs(q.path.len - q.s - mine) < 1e-6 && q.id < t.id)).length;
+        let v = this.speed * (t.load ? 0.82 : 1); const c = this.cellAt(t.x, t.z); if (c >= 0 && this.isRamp(c)) v *= t.load ? 0.62 : 0.85; const room = mine - ahead * G; if (room < 3) v *= Math.max(0, Math.min(1, room / 2.2 + (ahead ? 0 : 0.25)));
+        let close = false; if (!t.yard) for (const q of T) { if (q === t || q.yard || q.v < 0.3) continue; const dx = q.x - t.x, dz = q.z - t.z, d = Math.hypot(dx, dz); if (d < G + 0.4 && d > 0.3 && (dx * Math.cos(t.a) + dz * Math.sin(t.a)) / d > 0.75 && Math.cos(q.a - t.a) > 0.2) { v = Math.min(v, q.v * Math.max(0.15, Math.min(1, (d - 1.9) / 1.1))); close = true; } }
+        t.v += Math.max(-12 * dt, Math.min(4 * dt, v - t.v)); if (v < 0.05 && ahead) t.wait = true; t.wait ? wait++ : run++;
+        if (close) v = Math.min(v, 0); t.stuck = v < 0.05 && close ? t.stuck + dt : Math.max(0, t.stuck - dt * 0.6); t.v += Math.max(-9 * dt, Math.min(3 * dt, v - t.v)); if (v < 0.05 && ahead) t.wait = true; t.wait ? wait++ : run++;
+        const end = this.follow(t, Math.max(0, t.v) * dt); t.yard = t.z > 21 || t.x < -21; const i = this.cellAt(t.x, t.z); if (i >= 0) this.wear[i] = Math.min(1, this.wear[i] + dt * 0.02);
+        if (end) { t.v = 0; if (t.st === "toLoad") { const d = t.dig; if (d.target < 0) { t.st = "idle"; t.dig = null; } else if (d.st === "dig" && !d.truck) { d.truck = t; t.st = "loading"; } else t.wait = true; } else if (!this.toBay(t)) t.wait = true; }
+        continue;
+      }
+      if (t.st === "loading") { run++; const u = t.dig && t.dig.dir; if (u !== undefined && u !== null) { const h = (u & 1 ? 0 : Math.PI / 2), g = Math.cos(t.a - h) < 0 ? h + Math.PI : h; this.turn(t, g, dt * 1.6); } continue; }
+      if (t.st === "dump") {
+        const need = t.type ? this.hopper.reduce((a, b) => a + b[1], 0) + t.load > this.hopCap : false; if (t.t === 0 && need) { t.wait = true; wait++; continue; } run++; if (t.t === 0) this.on("dump", t); t.t += dt; t.bed = Math.min(1, t.t / 1.4); if (t.t > 2.2 && t.load) { if (t.type) this.hopper.push([t.type, t.load * t.grade, t.load]); else { this.wasteT += t.load; this.pay(t.load * 5 * (1 + (this.site - 1) * 0.6)); } t.load = 0; }
+        if (t.t > 2.8) { t.st = "leave"; }
+      }
+      if (t.st === "leave") { t.bed = Math.max(0, t.bed - dt * 1.2); if (t.bed <= 0.25) { t.st = "idle"; t.t = 0; t.yard = true; } }
+      if (t.bed > 0 && t.st !== "dump" && t.st !== "leave") t.bed = Math.max(0, t.bed - dt);
+    }
+    for (const t of T) if (t.st !== "dump" && t.st !== "leave" && t.bed > 0) t.bed = Math.max(0, t.bed - dt * 0.9); u("haul", run / T.length); u("wait", wait / T.length);
+  }
+  pay(v) { this.cash += v; this.earned += v; const m = Math.floor(this.time / 10); if (!this.recent.length || this.recent[this.recent.length - 1][0] !== m) this.recent.push([m, 0]); this.recent[this.recent.length - 1][1] += v; while (this.recent.length && this.recent[0][0] < m - 18) this.recent.shift(); }
+  get rate() { return this.recent.reduce((a, b) => a + b[1], 0) / Math.max(1, Math.min(3, this.time / 60)); }
+  stepPlant(dt, u) {
+    let r = this.crushR * dt; const b = this.hopper.length ? 1 : 0; while (r > 0 && this.hopper.length) { const h = this.hopper[0], m = Math.min(r, h[2]), o = (h[1] * m) / h[2]; h[1] -= o; h[2] -= m; r -= m; const room = Math.max(0, this.cap - this.stock[h[0]]), k = Math.min(room, o); this.stock[h[0]] += k; if (o > k) { this.pay((o - k) * this.price(h[0]) * 0.5); this.spill = this.time; } if (h[2] < 1e-6) this.hopper.shift(); }
+    u("crush", b); const t = this.train, any = () => this.stock.some((s, i) => i && this.sell[i] && s > 0.5);
+    if (t.st === "away") { if ((t.t -= dt) <= 0 && any()) { t.st = "in"; t.t = 0; this.on("train", "in"); } } else if (t.st === "in") { t.t += dt; if (t.t > 6) { t.st = "load"; t.t = 0; t.n = 0; t.load.fill(0); } }
+    else if (t.st === "load") { t.t += dt; let m = Math.min(this.trainCap - t.n, (this.trainCap / 7) * dt); for (const i of [4, 3, 2, 1]) if (this.sell[i] && m > 0) { const q = Math.min(m, this.stock[i]); this.stock[i] -= q; t.load[i] += q; t.n += q; m -= q; } if (t.n >= this.trainCap - 0.01 || (t.t > 4 && !any()) || t.t > 14) { let v = 0; for (let i = 1; i < 5; i++) { v += t.load[i] * this.price(i); this.sold[i] += t.load[i]; } this.pay(v); this.on("sold", v); t.st = "out"; t.t = 0; } }
+    else { t.t += dt; if (t.t > 7) { t.st = "away"; t.t = 3; } } u("train", t.st === "load" && t.n > this.trainCap * 0.2 ? 1 : t.st === "in" || t.st === "out" ? this.use.train : 0);
+  }
+  stepMarket(dt) { if ((this.pT -= dt) > 0) return; this.pT = 3; for (let i = 1; i < 5; i++) { if (Math.random() < 0.028) { this.aim[i] = 0.6 + Math.random() * 1.05; if (Math.abs(this.aim[i] - this.mul[i]) > 0.35) { this.news = `${ORE[i].n.replace(" ore", "")} prices are ${this.aim[i] > this.mul[i] ? "climbing" : "falling"}`; this.on("news", i); } } this.mul[i] += (this.aim[i] - this.mul[i]) * 0.07 + (Math.random() - 0.5) * 0.035; this.hist[i].push(+this.mul[i].toFixed(3)); if (this.hist[i].length > 60) this.hist[i].shift(); } }
+  get left() { let n = 0; for (let i = 0; i < M * M; i++) n += this.maxD[i] - this.depth[i]; return n; }
+  save() { const d = Array.from(this.depth), r = Array.from(this.rub, (v) => Math.round(v)); if (this.shot) this.shot.cells.forEach(() => {}); return { v: 1, seed: this.seed, site: this.site, depth: d, rub: r, known: Array.from(this.known).join(""), cash: this.cash + this.trucks.reduce((a, t) => a + t.load * t.grade * this.price(t.type) * 0.9, 0) + this.hopper.reduce((a, h) => a + h[1] * this.price(h[0]) * 0.9, 0), up: { ...this.up }, stock: this.stock.map(Math.round), sell: this.sell, mul: this.mul, aim: this.aim, hist: this.hist, earned: this.earned, moved: this.moved, wasteT: this.wasteT, sold: this.sold.map(Math.round), rate: this.rate, wear: Array.from(this.wear, (v) => +v.toFixed(2)) }; }
+  static load(s) {
+    try {
+      const num = (v, a, b) => { if (!Number.isFinite(v)) throw 0; return Math.max(a, Math.min(b, v)); }; if (!s || s.v !== 1) return null; const m = new Mine(num(s.seed, 1, 2147483646) | 0, num(s.site, 1, 99) | 0), S = M * M; if (s.depth.length !== S || s.rub.length !== S || s.known.length !== S * LV) return null;
+      for (let i = 0; i < S; i++) { m.depth[i] = num(s.depth[i], 0, m.maxD[i]); m.rub[i] = m.depth[i] < m.maxD[i] ? num(s.rub[i], 0, BLOCK) : 0; m.wear[i] = num(s.wear[i], 0, 1); } for (let i = 0; i < S * LV; i++) if (s.known[i] === "1") m.known[i] = 1;
+      m.cash = num(s.cash, 0, 1e15); for (const k in UP) m.up[k] = num(s.up[k], START[k] || 0, UP[k].max) | 0; for (let i = 1; i < 5; i++) { m.stock[i] = num(s.stock[i], 0, 1e9); m.sell[i] = !!s.sell[i]; m.mul[i] = num(s.mul[i], 0.2, 3); m.aim[i] = num(s.aim[i], 0.2, 3); m.hist[i] = s.hist[i].slice(-60).map((v) => num(v, 0, 4)); m.sold[i] = num(s.sold[i], 0, 1e15); } m.earned = num(s.earned, 0, 1e15); m.moved = num(s.moved, 0, 1e6); m.wasteT = num(s.wasteT, 0, 1e9); m.fleet(); return m;
+    } catch (e) { return null; }
+  }
+}
+/* ---------- END CORE ---------- */
+const $ = (id) => document.getElementById(id), clamp = (v, a, b) => (v < a ? a : v > b ? b : v), lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, R01 = Math.random, rr = (a, b) => a + (b - a) * R01();
+const fail = (t) => { $("menu").hidden = true; $("fText").textContent = t; $("fail").hidden = false; };
+let THREE;
+try { THREE = await import("../../lib/three-170.module.min.js"); }
+catch (e) { fail("The 3D library (Three.js) did not load. Check your connection and reload."); throw e; }
+const breathe = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+await breathe();
+const canvas = $("c");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" }); }
+catch (e) { fail("This browser could not start 3D graphics (WebGL)."); throw e; }
+canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail("The browser stopped the 3D view to save memory. Your mine is saved. Reload to go on."); });
+const PHONE = Math.min(screen.width, screen.height) < 600, V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const _v = V3(0, 0, 0), _w = V3(0, 0, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(36, 1, 0.5, 900);
+const SUN = V3(-0.72, 0.62, 0.30).normalize(), sun = new THREE.DirectionalLight(0xffdcae, 4.6);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0007; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2; scene.add(sun, sun.target);
+/* ---------- Late afternoon desert sky, baked once ---------- */
+let skyTex;
+{
+  const S = new THREE.Scene(), mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, toneMapped: false, uniforms: { L: { value: SUN } },
+    vertexShader: "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader: `varying vec3 d;uniform vec3 L;float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    float fb(vec2 p){float a=.5,s=0.;mat2 m=mat2(.8,.6,-.6,.8);for(int i=0;i<6;i++){s+=a*n(p);p=m*p*2.03+7.1;a*=.5;}return s;}
+    void main(){vec3 v=normalize(d);float y=max(v.y,0.),mu=max(dot(v,L),0.);
+     vec3 c=mix(vec3(.62,.68,.74),vec3(.10,.24,.52),1.-exp(-y*3.2));c=mix(c,vec3(.86,.72,.56),exp(-y*9.)*.75);
+     c+=vec3(1.,.74,.44)*(pow(mu,5.)*.16+pow(mu,50.)*.4)+vec3(1.,.9,.7)*pow(mu,1500.)*26.;
+     if(v.y>.01){vec2 p=v.xz/(v.y+.16);float q=fb(p*vec2(.5,2.2)+3.),k=smoothstep(.52,.86,q)*.55;c=mix(c,vec3(1.,.93,.86)*(1.+pow(mu,8.)*.5),k*smoothstep(.02,.25,v.y));}
+     if(v.y<0.)c=mix(vec3(.80,.66,.51)*.85,vec3(.30,.21,.14),smoothstep(0.,-.16,v.y));gl_FragColor=vec4(c,1.);}` });
+  S.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), mat));
+  const rt = new THREE.WebGLCubeRenderTarget(PHONE ? 512 : 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+  new THREE.CubeCamera(0.1, 50, rt).update(renderer, S); skyTex = rt.texture; scene.background = skyTex;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(skyTex).texture; scene.environmentIntensity = 0.72; pm.dispose();
+}
+scene.fog = new THREE.FogExp2(new THREE.Color(0.80, 0.70, 0.58), 0.0032);
+await breathe();
+/* ---------- Texture lab: every surface is computed here ---------- */
+const hash=(x,y)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+const noise=(x,y,px,py=px)=>{const X=Math.floor(x),Y=Math.floor(y);let u=x-X,v=y-Y;u=u*u*(3-2*u);v=v*v*(3-2*v);const m=(a,b)=>((a%b)+b)%b,a=m(X,px),b=m(X+1,px),c=m(Y,py),d=m(Y+1,py);
+  const p=hash(a,c),q=hash(b,c),r=hash(a,d),s=hash(b,d);return p+(q-p)*u+(r-p)*v+(p-q-r+s)*u*v};
+const fbm=(x,y,px,py,o=4)=>{let s=0,a=.5,t=0;for(let i=0;i<o;i++){s+=a*noise(x+i*17,y+i*31,px,py);t+=a;a*=.5;x*=2;y*=2;px*=2;py*=2}return s/t};
+const noise3=(x,y,z)=>(noise(x+31,y+17,999)+noise(y+5,z+71,999)+noise(z+43,x+9,999))/3;
+const TS=512;
+const tex=(data,w,h,srgb)=>{const t=new THREE.DataTexture(data,w,h);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=PHONE?4:8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};
+function normalFrom(H,s,k){const o=new Uint8Array(s*s*4),m=s-1;for(let y=0;y<s;y++)for(let x=0;x<s;x++){const dx=(H[y*s+((x-1)&m)]-H[y*s+((x+1)&m)])*k,dy=(H[((y-1)&m)*s+x]-H[((y+1)&m)*s+x])*k,l=1/Math.hypot(dx,dy,1),i=(y*s+x)*4;o[i]=(dx*l*.5+.5)*255;o[i+1]=(dy*l*.5+.5)*255;o[i+2]=(l*.5+.5)*255;o[i+3]=255}return tex(o,s,s)}
+/* f(u,v) returns [height, r, g, b] with colour in 0..1 (sRGB) */
+function surface(f,k,s=TS){const H=new Float32Array(s*s),c=new Uint8Array(s*s*4);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const r=f(x/s,y/s),i=y*s+x;H[i]=r[0];c[i*4]=clamp(r[1],0,1)*255;c[i*4+1]=clamp(r[2],0,1)*255;c[i*4+2]=clamp(r[3],0,1)*255;c[i*4+3]=255}
+  return{map:tex(c,s,s,true),normalMap:normalFrom(H,s,k)}}
+/* Fibres drawn as thousands of strokes: used for turf and lawn */
+function fibres(n,len,wid,cols,k,bg){const s=TS,c=document.createElement('canvas');c.width=c.height=s;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=bg;g.fillRect(0,0,s,s);g.lineCap='round';
+  const hc=document.createElement('canvas');hc.width=hc.height=s;const q=hc.getContext('2d',{willReadFrequently:true});q.fillStyle='#000';q.fillRect(0,0,s,s);q.lineCap='round';
+  for(let i=0;i<n;i++){const x=Math.random()*s,y=Math.random()*s,a=Math.random()*6.283,l=len*(.5+Math.random()),t=i/n,dx=Math.cos(a)*l,dy=Math.sin(a)*l,b=cols[Math.random()*cols.length|0],e=.35+.65*t+(Math.random()-.5)*.22;
+    g.strokeStyle=`rgb(${b[0]*e|0},${b[1]*e|0},${b[2]*e|0})`;g.lineWidth=q.lineWidth=wid*(.7+Math.random()*.6);const v=60+195*t|0;q.strokeStyle=`rgb(${v},${v},${v})`;
+    const X=[x],Y=[y];if(x<len*2)X.push(x+s);if(x>s-len*2)X.push(x-s);if(y<len*2)Y.push(y+s);if(y>s-len*2)Y.push(y-s);
+    for(const xx of X)for(const yy of Y)for(const w of[g,q]){w.beginPath();w.moveTo(xx,yy);w.quadraticCurveTo(xx+dx*.5-dy*.15,yy+dy*.5+dx*.15,xx+dx,yy+dy);w.stroke()}}
+  const d=g.getImageData(0,0,s,s).data,hd=q.getImageData(0,0,s,s).data,H=new Float32Array(s*s);for(let i=0;i<s*s;i++)H[i]=hd[i*4]/255;return{map:tex(new Uint8Array(d.buffer.slice(0)),s,s,true),normalMap:normalFrom(H,s,k)}}
+const mix3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+const C=h=>new THREE.Color(h);
+let seed=7;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*(seed/2147483647)};
+/* Collects textured pieces and bakes them into one mesh per material. UVs are box-mapped at true scale. */
+class Batch{constructor(){this.p=[];this.n=[];this.c=[];this.t=[]}
+  add(geo,color=0xffffff,o={}){const g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position.array,N=g.attributes.normal.array,S=[o.sx||o.s||1,o.sy||o.s||1,o.sz||o.s||1];
+    const m=new THREE.Matrix4().compose(new THREE.Vector3(o.x||0,o.y||0,o.z||0),new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx||0,o.ry||0,o.rz||0,'YXZ')),new THREE.Vector3(...S));if(o.m)m.premultiply(o.m);
+    const nm=new THREE.Matrix3().getNormalMatrix(m),v=new THREE.Vector3(),c=C(color).offsetHSL(0,0,rnd(-1,1)*(o.j??.03)),k=o.uv||1,off=rnd(0,1),up=o.grain==='y';
+    for(let i=0;i<P.length;i+=9){const n=[0,1,2].map(a=>Math.abs((N[i+a]+N[i+3+a]+N[i+6+a])/S[a])),ax=n[0]>n[1]&&n[0]>n[2]?0:n[1]>n[2]?1:2;
+      for(let q=0;q<9;q+=3){const x=P[i+q],y=P[i+q+1],z=P[i+q+2];v.set(x,y,z).applyMatrix4(m);this.p.push(v.x,v.y,v.z);v.set(N[i+q],N[i+q+1],N[i+q+2]).applyMatrix3(nm).normalize();this.n.push(v.x,v.y,v.z);
+        let a=ax===0?z*S[2]:x*S[0],b=ax===1?z*S[2]:y*S[1];if(up)[a,b]=[b,a];this.t.push(a*k+off,b*k+(o.v0||0));const f=o.shade?o.shade(x,y,z):1;this.c.push(c.r*f,c.g*f,c.b*f)}}
+    if(g!==geo)g.dispose();return this}
+  quad(a,b,c,d,col=C(0xffffff),uv){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=new THREE.Vector3(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]).normalize(),V=[a,b,c,d];
+    const w=uv||V.map(p=>Math.abs(n.y)>.7?[p[0]*.5,p[2]*.5]:[(p[0]+p[2])*.5,p[1]*.5]);for(const i of[0,1,2,0,2,3]){this.p.push(...V[i]);this.n.push(n.x,n.y,n.z);this.c.push(col.r,col.g,col.b);this.t.push(...w[i])}}
+  /* one leaf card; normals and shade come from the caller */
+  card(v,nr,sh,cell,tint){const u0=(cell&1)*.5+.004,v0=.5-(cell>>1)*.5+.004,e=.492,uv=[[u0,v0],[u0+e,v0],[u0+e,v0+e],[u0,v0+e]];
+    for(const i of[0,1,2,0,2,3]){this.p.push(...v[i]);this.n.push(...nr[i]);this.c.push(tint.r*sh[i],tint.g*sh[i],tint.b*sh[i]);this.t.push(...uv[i])}}
+  mesh(mat,cast=true,recv=true){const g=new THREE.BufferGeometry();for(const[k,a,n]of[['position',this.p,3],['normal',this.n,3],['color',this.c,3],['uv',this.t,2]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,n));
+    const m=new THREE.Mesh(g,mat);m.castShadow=cast;m.receiveShadow=recv;return m}}
+const rough=(w,h,amp,fr,sd,cut)=>{const g=new THREE.SphereGeometry(1,w,h),p=g.attributes.position,cuts=cut?Array.from({length:13},(_,k)=>{const a=k*2.4+sd,y=1-(k+.5)/13*1.7,q=Math.sqrt(Math.max(0,1-y*y));return[q*Math.cos(a),y,q*Math.sin(a),.60+.26*hash(k,sd)]}):[];for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);let kk=1;for(const c of cuts){const t=x*c[0]+y*c[1]+z*c[2];if(t*kk>c[3])kk=c[3]/t}let d=0,a=1,f=fr;for(let o=0;o<4;o++){d+=(noise3(x*f+sd+9,y*f+sd+20,z*f+30)-.5)*a;a*=.5;f*=2.1}const q=kk*(1+d*amp*2)*(cut?1.25:1);p.setXYZ(i,x*q,y*q*(y<0?.6:1),z*q)}g.computeVertexNormals();
+  const n=g.attributes.normal,W=w+1;for(let j=0;j<=h;j++){const a=j*W,b=a+w,X=n.getX(a)+n.getX(b),Y=n.getY(a)+n.getY(b),Z=n.getZ(a)+n.getZ(b),l=Math.hypot(X,Y,Z)||1;n.setXYZ(a,X/l,Y/l,Z/l);n.setXYZ(b,X/l,Y/l,Z/l)}return g};
+const GEO={box:new THREE.BoxGeometry(1,1,1),ball:new THREE.SphereGeometry(1,14,10),cyl:new THREE.CylinderGeometry(1,1,1,16),cone:new THREE.ConeGeometry(1,1,24),rocks:[0,1,2].map(i=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,c=Array.from({length:9},(_,k)=>{const a=k*2.4+i*1.9,y=1-(k+.5)/9*2,q=Math.sqrt(Math.max(0,1-y*y));return[q*Math.cos(a),y,q*Math.sin(a),.5+.4*hash(k,i+4)]});for(let j=0;j<p.count;j++){let x=p.getX(j),y=p.getY(j),z=p.getZ(j),k=1;for(const q of c){const t=(x*q[0]+y*q[1]+z*q[2])*k;if(t>q[3])k*=q[3]/t}k*=1.2*(.9+.2*hash(Math.round(x*50)+90,Math.round(y*50+z*170)+400));p.setXYZ(j,x*k,y*k*.85,z*k)}g.computeVertexNormals();return g})};
+await breathe();
+/* ---------- Surfaces ---------- */
+const T = {
+  rock: surface((u, v) => { const a = fbm(u * 5, v * 5, 5, 5, 6), b = fbm(u * 3 + 9, v * 9, 3, 9, 4), cr = Math.max(0, 1 - Math.abs(fbm(u * 4 + 3, v * 7 + 8, 4, 7, 5) - 0.5) * 60) * sstep(0.45, 0.6, b), g = fbm(u * 60, v * 60, 60, 60, 2), k = 0.58 + (a - 0.5) * 0.7 + (g - 0.5) * 0.28 - cr * 0.14; return [a * 1.3 + b * 0.8 + g * 0.3 - cr * 0.3, k, k, k]; }, 9),
+  dirt: surface((u, v) => { const a = fbm(u * 7, v * 7, 7, 7, 5), g = hash((u * TS) | 0, (v * TS) | 0), f = fbm(u * 50, v * 50, 50, 50, 3), st = sstep(0.66, 0.78, fbm(u * 90, v * 90, 90, 90, 2)), k = 0.62 + (a - 0.5) * 0.30 + (f - 0.5) * 0.22 + st * 0.10 + (g - 0.5) * 0.12; return [a * 0.6 + st * 0.35 + f * 0.35, k, k, k]; }, 4),
+  paint: surface((u, v) => { const a = fbm(u * 5, v * 5, 5, 5, 5), b = fbm(u * 24, v * 24, 24, 24, 3), d = sstep(0.40, 0.75, a * 0.7 + b * 0.3) * 0.34, k = 0.96 - (b - 0.5) * 0.12 - sstep(0.70, 0.74, fbm(u * 40, v * 40, 40, 40, 3)) * 0.3; const c = mix3([k, k, k], [0.72, 0.56, 0.38], d); return [b * 0.12 + a * 0.05, ...c]; }, 1.5),
+};
+await breathe();
+const std = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, vertexColors: true, roughness: 0.9, metalness: 0, ...o });
+const MT = { paint: std(T.paint, { roughness: 0.46, metalness: 0.12 }), steel: std(T.paint, { roughness: 0.42, metalness: 0.65 }), glass: new THREE.MeshStandardMaterial({ color: 0x0c1216, roughness: 0.08, metalness: 0.2, envMapIntensity: 1.6 }), rubble: std(T.rock, { roughness: 0.95 }) };
+const ROCKC = [[0.46, 0.33, 0.215], [0.030, 0.029, 0.031], [0.33, 0.085, 0.040], [0.085, 0.27, 0.205], [0.62, 0.43, 0.115]], SOFT = [0.50, 0.355, 0.225];
+const UICOL = [0xc9b79c, 0x8fa2b8, 0xe2603c, 0x3fc39a, 0xffc83d];
+
+/* ---------- The ground: one sculpted sheet for the mine, one wide sheet for the desert ---------- */
+const groundMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96 });
+groundMat.onBeforeCompile = (s) => {
+  for (const [k, t] of [["uR", T.rock.map], ["uRN", T.rock.normalMap], ["uD", T.dirt.map], ["uDN", T.dirt.normalMap]]) s.uniforms[k] = { value: t };
+  s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vP,vNw;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvP=position;vNw=normal;");
+  s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>
+   varying vec3 vP,vNw;uniform sampler2D uR,uRN,uD,uDN;`)
+    .replace("#include <map_fragment>", `vec3 gN=normalize(vNw),fN=normalize(cross(dFdx(vP),dFdy(vP)));if(fN.y<0.)fN=-fN;fN=normalize(mix(fN,gN,smoothstep(45.,80.,length(vViewPosition))*step(24.1,max(abs(vP.x),abs(vP.z)))));float st=smoothstep(.93,.74,mix(gN.y,fN.y,.65));vec3 w=pow(abs(fN)*vec3(1.,.8,1.),vec3(5.));w/=w.x+w.y+w.z;float far=smoothstep(30.,110.,length(vViewPosition));
+     float rk=texture2D(uR,vP.zy*.26).g*w.x+texture2D(uR,vP.xy*.26).g*w.z+texture2D(uR,vP.xz*.26).g*w.y;float rk2=texture2D(uR,vP.zy*.071+.3).g*w.x+texture2D(uR,vP.xy*.071+.3).g*w.z+texture2D(uR,vP.xz*.071+.3).g*w.y;
+     float dt=texture2D(uD,vP.xz*.33).g,dt2=texture2D(uD,vP.xz*.043).g;float seam=.86+.22*sin(vP.y*9.+rk2*9.)*sin(vP.y*23.+rk*4.);
+     diffuseColor.rgb*=mix(mix(dt,.62,far*.7)*(.55+.72*dt2)*1.62,rk*rk2*2.75*mix(seam,1.,far),st);`)
+    .replace("#include <normal_fragment_maps>", `{vec3 q=vec3(0.);vec2 a=texture2D(uRN,vP.zy*.26).xy*2.-1.,b=texture2D(uRN,vP.xy*.26).xy*2.-1.,c=texture2D(uRN,vP.xz*.26).xy*2.-1.,e=texture2D(uDN,vP.xz*.33).xy*2.-1.;
+     q+=vec3(0.,a.y,a.x)*w.x+vec3(b.x,b.y,0.)*w.z+vec3(c.x,0.,c.y)*w.y;q=mix(vec3(e.x,0.,e.y)*.75,q*1.25,st);normal=normalize((viewMatrix*vec4(normalize(gN+q*(1.-far*.8)),0.)).xyz);}`);
+};
+const HALF = 24, GN = PHONE ? 160 : 208, GS = (HALF * 2) / GN, W1 = GN + 1, gP = new Float32Array(W1 * W1 * 3), gN3 = new Float32Array(W1 * W1 * 3), gC = new Float32Array(W1 * W1 * 3), gH = new Float32Array(W1 * W1), nWx = new Float32Array(W1 * W1), nWz = new Float32Array(W1 * W1), nL = new Float32Array(W1 * W1), nF = new Float32Array(W1 * W1);
+for (let j = 0; j < W1; j++) for (let i = 0; i < W1; i++) { const v = j * W1 + i, x = -HALF + i * GS, z = -HALF + j * GS; nWx[v] = (fbm(x * 0.5 + 60, z * 0.5 + 60, 999, 999, 3) - 0.5) * 1.05; nWz[v] = (fbm(x * 0.5 + 160, z * 0.5 + 90, 999, 999, 3) - 0.5) * 1.05; nL[v] = fbm(x * 1.5 + 80, z * 1.5 + 50, 999, 999, 4); nF[v] = fbm(x * 2.6 + 300, z * 2.6 + 70, 999, 999, 3); gP[v * 3] = x; gP[v * 3 + 2] = z; }
+const gGeo = new THREE.BufferGeometry(), aP3 = new THREE.BufferAttribute(gP, 3), aN3 = new THREE.BufferAttribute(gN3, 3), aC3 = new THREE.BufferAttribute(gC, 3);
+{ const ix = new Uint32Array(GN * GN * 6); let k = 0; for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) { const a = j * W1 + i; if ((i + j) & 1) ix.set([a, a + W1, a + 1, a + 1, a + W1, a + W1 + 1], k); else ix.set([a, a + W1, a + W1 + 1, a, a + W1 + 1, a + 1], k); k += 6; } gGeo.setIndex(new THREE.BufferAttribute(ix, 1)); for (const [n, a] of [["position", aP3], ["normal", aN3], ["color", aC3]]) { a.setUsage(THREE.DynamicDrawUsage); gGeo.setAttribute(n, a); } }
+const ground = new THREE.Mesh(gGeo, groundMat); ground.receiveShadow = ground.castShadow = true; ground.frustumCulled = false; scene.add(ground);
+let mine = null;
+const blast = new Map(); // cells heaving right now: time since their charge went off
+function cellTop(i, x, z, lump) {
+  if (mine.maxD[i] === 0 && mine.depth[i] === 0) return 0; const f = mine.rub[i] / BLOCK, d = mine.depth[i];
+  if (f > 0) { const u = (x - cx(i)) / CS, w = (z - cz(i)) / CS, dome = 1 - (u * u + w * w) * 1.1; const base = -(d + 1) * BH, h = base + BH * (0.18 + 0.92 * f) * Math.max(0.12, dome * 0.75 + 0.28) * (0.72 + lump * 0.62); const b = blast.get(i); return b === undefined ? h : lerp(-d * BH, h, sstep(0, 1.1, b)) + Math.sin(Math.min(1, b / 0.9) * Math.PI) * 1.15 * (0.55 + lump) * Math.max(0, dome); }
+  const p = mine.isRamp(i); if (!p) return -d * BH; const u = p.f === 0 ? x - cx(i) : p.f === 2 ? cx(i) - x : p.f === 1 ? z - cz(i) : cz(i) - z; return -BH * clamp(p.k + (p.j - 0.5 + u / CS) / p.n, p.k, p.k + 1);
+}
+const EW = 0.17;
+function sculpt(x0 = -HALF, z0 = -HALF, x1 = HALF, z1 = HALF) {
+  const i0 = clamp(Math.floor((x0 + HALF) / GS), 0, GN), i1 = clamp(Math.ceil((x1 + HALF) / GS), 0, GN), j0 = clamp(Math.floor((z0 + HALF) / GS), 0, GN), j1 = clamp(Math.ceil((z1 + HALF) / GS), 0, GN);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const v = j * W1 + i, x = gP[v * 3], z = gP[v * 3 + 2], edge = Math.max(Math.abs(x), Math.abs(z)); let h = 0;
+    if (edge < 20.6) {
+      const a = (x + nWx[v] * 0.42) / CS + 7, b = (z + nWz[v] * 0.42) / CS + 7, c = clamp(Math.floor(a), 0, M - 1), r = clamp(Math.floor(b), 0, M - 1), u = a - c, w = b - r; let tu = 1, cu = c, tw = 1, rw = r;
+      if (u < EW / 2) { tu = 0.5 + u / EW; cu = c - 1; } else if (u > 1 - EW / 2) { tu = 0.5 + (1 - u) / EW; cu = c + 1; } if (w < EW / 2) { tw = 0.5 + w / EW; rw = r - 1; } else if (w > 1 - EW / 2) { tw = 0.5 + (1 - w) / EW; rw = r + 1; } cu = clamp(cu, 0, M - 1); rw = clamp(rw, 0, M - 1); tu = tu * tu * (3 - 2 * tu); tw = tw * tw * (3 - 2 * tw);
+      const l = nL[v], A = cellTop(c + r * M, x, z, l); h = A; if (tu < 1 || tw < 1) { const B = tu < 1 ? cellTop(cu + r * M, x, z, l) : A, C2 = tw < 1 ? cellTop(c + rw * M, x, z, l) : A, D = tu < 1 && tw < 1 ? cellTop(cu + rw * M, x, z, l) : tu < 1 ? B : C2; h = (A * tu + B * (1 - tu)) * tw + (C2 * tu + D * (1 - tu)) * (1 - tw); }
+    }
+    gH[v] = h + (nF[v] - 0.5) * 0.12 * sstep(HALF, HALF - 1.5, edge); gP[v * 3 + 1] = gH[v];
+  }
+  for (let j = Math.max(0, j0 - 1); j <= Math.min(GN, j1 + 1); j++) for (let i = Math.max(0, i0 - 1); i <= Math.min(GN, i1 + 1); i++) {
+    const v = j * W1 + i, x = gP[v * 3], z = gP[v * 3 + 2], h = gH[v], dx = gH[v - (i > 0 ? 1 : 0)] - gH[v + (i < GN ? 1 : 0)], dz = gH[v - (j > 0 ? W1 : 0)] - gH[v + (j < GN ? W1 : 0)], l = 1 / Math.hypot(dx, 2 * GS, dz), ny = 2 * GS * l; gN3[v * 3] = dx * l; gN3[v * 3 + 1] = ny; gN3[v * 3 + 2] = dz * l;
+    const c = clamp(Math.floor((x + nWx[v] * 1.2) / CS + 7), 0, M - 1), r = clamp(Math.floor((z + nWz[v] * 1.2) / CS + 7), 0, M - 1), q = c + r * M, flat = sstep(0.78, 0.93, ny), y = -h / BH; let col;
+    const s = 0.5 + 0.5 * Math.sin(y * 7.3 + nL[v] * 2 + 1), s2 = 0.5 + 0.5 * Math.sin(y * 17 + 2 + nL[v] * 3), host = [lerp(0.42, 0.58, s) - s2 * 0.09, lerp(0.255, 0.40, s) - s2 * 0.075, lerp(0.145, 0.255, s) - s2 * 0.05];
+    const k = mine.rub[q] > 0 ? mine.depth[q] : clamp(Math.floor(y + 0.06), 0, LV); if (mine.maxD[q] > k) { const t = mine.type[q * LV + k], a = t ? sstep(0.30, 0.56, nL[v] * 0.6 + nF[v] * 0.4) * (k === 0 && flat > 0.5 && mine.rub[q] === 0 && mine.depth[q] === 0 ? 0.62 : 0.94) : 0; col = mix3(host, ROCKC[t], a); } else col = host;
+    if (y < 0.12 && flat > 0.4) col = mix3(col, SOFT, mine.depth[c + r * M] === 0 && mine.maxD[q] ? 0.35 : 0.85);
+    const cc = clamp(Math.floor(x / CS + 7), 0, M - 1) + clamp(Math.floor(z / CS + 7), 0, M - 1) * M, wr = Math.abs(x) < 21 && Math.abs(z) < 21 ? mine.wear[cc] * flat * (mine.rub[cc] > 0 ? 0 : 1) : 0; if (wr > 0) col = mix3(col, [0.60, 0.46, 0.32], wr * 0.75);
+    const ao = clamp(1 - Math.max(0, (gH[clamp(j - 3, 0, GN) * W1 + i] + gH[clamp(j + 3, 0, GN) * W1 + i] + gH[j * W1 + clamp(i - 3, 0, GN)] + gH[j * W1 + clamp(i + 3, 0, GN)]) / 4 - h) * 0.5, 0.45, 1); gC[v * 3] = col[0] * ao; gC[v * 3 + 1] = col[1] * ao; gC[v * 3 + 2] = col[2] * ao;
+  }
+  for (const a of [aP3, aN3, aC3]) { if (a.updateRanges.length > 40) { a.clearUpdateRanges(); a.addUpdateRange(0, W1 * W1 * 3); } else a.addUpdateRange(Math.max(0, j0 - 1) * W1 * 3, (Math.min(GN, j1 + 1) - Math.max(0, j0 - 1) + 1) * W1 * 3); a.needsUpdate = true; }
+}
+const landY = (x, z) => {
+  const dx = Math.max(0, Math.abs(x + 2) - 40), dn = Math.max(0, -28 - z), ds = Math.max(0, z - 44), d = Math.hypot(dx, dn, ds); if (d <= 0) return 0; const r = 1 - Math.abs(fbm(x * 0.013 + 40, z * 0.013 + 40, 999, 999, 5) - 0.5) * 2, n = fbm(x * 0.03 + 90, z * 0.03 + 20, 999, 999, 5), s = sstep(0, 1, ds / 30) * 0.9;
+  return (sstep(0, 26, d) * (n * 5 + 0.6) + sstep(12, 150, d) * r * r * 34 + sstep(120, 380, d) * (r * 46 + n * 22)) * (1 - s);
+};
+function surfaceY(x, z) { if (Math.abs(x) >= HALF - 0.01 || Math.abs(z) >= HALF - 0.01) return landY(x, z); const a = (x + HALF) / GS, b = (z + HALF) / GS, i = Math.floor(a), j = Math.floor(b), u = a - i, w = b - j, v = j * W1 + i; return (gH[v] * (1 - u) + gH[v + 1] * u) * (1 - w) + (gH[v + W1] * (1 - u) + gH[v + W1 + 1] * u) * w; }
+{
+  const n = PHONE ? 46 : 64, ax = []; for (let i = n; i > 0; i--) ax.push(-HALF - 0 - Math.pow(i / n, 2.3) * 420); for (let i = 0; i <= 8; i++) ax.push(-HALF + i * 6); for (let i = 1; i <= n; i++) ax.push(HALF + Math.pow(i / n, 2.3) * 420);
+  const W = ax.length, p = [], c = [], ix = []; for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) { const x = ax[i], z = ax[j], y = landY(x, z); p.push(x, y, z); const a = fbm(x * 0.05 + 30, z * 0.05 + 30, 999, 999, 4), s = 0.5 + 0.5 * Math.sin(y * 0.9 + a * 5); const yard = z > 20 && z < 42 && Math.abs(x) < 34 ? 0.5 : 0; let q = mix3([0.52, 0.36, 0.22], [0.42, 0.25, 0.145], sstep(0.35, 0.7, a) * 0.8 + s * 0.2 * sstep(2, 9, y)); q = mix3(q, [0.60, 0.46, 0.32], yard); c.push(...q); }
+  for (let j = 0; j < W - 1; j++) for (let i = 0; i < W - 1; i++) { if (i >= n && i < n + 8 && j >= n && j < n + 8) continue; const a = j * W + i; ix.push(a, a + W, a + 1, a + 1, a + W, a + W + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3)); g.setIndex(ix); g.computeVertexNormals(); const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; scene.add(m);
+}
+await breathe();
+
+/* ---------- Loose rock, brush, blast holes, markings ---------- */
+const inst = (g, m, n, cast = true) => { const q = new THREE.InstancedMesh(g, m, n); q.castShadow = cast; q.receiveShadow = true; q.frustumCulled = false; q.count = 0; q.setColorAt(0, C(0xffffff)); scene.add(q); return q; };
+const white = (g) => { g.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); return g; };
+const RPC = PHONE ? 26 : 40, RMAX = 26 * RPC, rockM = GEO.rocks.map((g) => inst(white(g.clone()), MT.rubble, RMAX)), rockAt = Array.from({ length: RPC }, (_, i) => { const a = i * 2.39996, d = Math.sqrt((i + 0.5) / RPC) * 0.52; return [Math.cos(a) * d * CS, Math.sin(a) * d * CS, 0.07 + 0.24 * Math.pow(hash(i, 5), 2.4), hash(i, 9)]; });
+function drawRocks() {
+  const n = [0, 0, 0], col = C(0); for (let i = 0; i < M * M; i++) { const f = mine.rub[i] / BLOCK; if (!(f > 0) || (blast.has(i) && blast.get(i) < 0.7)) continue; const t = mine.type[i * LV + mine.depth[i]]; for (let k = 0; k < RPC; k++) { const [x, z, s, h] = rockAt[k], kk = k % 3; if (h > f + 0.12 || n[kk] >= RMAX) continue; const X = cx(i) + x, Z = cz(i) + z, c = hash(k, i) > 0.3 ? ROCKC[t] : ROCKC[0], b = 0.75 + hash(i, k) * 0.75; _m.compose(_v.set(X, surfaceY(X, Z) + s * 0.25, Z), _q.setFromEuler(_e.set(h * 9, k * 1.7, i)), _w.set(s, s * 0.8, s * (0.8 + h * 0.4))); rockM[kk].setMatrixAt(n[kk], _m); rockM[kk].setColorAt(n[kk]++, col.setRGB(c[0] * b * 1.35, c[1] * b * 1.35, c[2] * b * 1.35)); } }
+  rockM.forEach((m, k) => { m.count = n[k]; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; });
+}
+{ /* desert boulders and brush, set once */
+  const n = PHONE ? 220 : 420, r = GEO.rocks.map((g) => inst(white(g.clone()), MT.rubble, n)), bushG = white(rough(8, 6, 0.4, 2.6, 71)), b = inst(bushG, std(T.dirt, { roughness: 1 }), n); const col = C(0);
+  for (let i = 0; i < n * 2; i++) { const a = rnd(0, 6.283), d = 26 + Math.pow(rnd(), 1.7) * 120, x = Math.cos(a) * d, z = Math.sin(a) * d; if ((z > 19 && z < 40 && Math.abs(x) < 36) || (Math.abs(z - 34) < 2.2) || (Math.abs(x) < 23 && Math.abs(z) < 23) || (x < -20 && x > -34 && z > 4)) continue; const y = landY(x, z), bush = i % 2, m = bush ? b : r[i % 3], s = bush ? rnd(0.18, 0.5) : 0.08 + Math.pow(rnd(), 5) * 1.0; if (m.count >= n) continue; _m.compose(_v.set(x, y + s * 0.15, z), _q.setFromEuler(_e.set(bush ? 0 : rnd(0, 6), rnd(0, 6), 0)), _w.set(s, s * (bush ? 0.75 : 0.8), s)); m.setMatrixAt(m.count, _m); const k = rnd(0.7, 1.2); m.setColorAt(m.count++, bush ? col.setRGB(0.26 * k, 0.27 * k, 0.13 * k) : col.setRGB(0.62 * k, 0.44 * k, 0.29 * k)); }
+}
+const holeM = inst((() => { const b = new Batch(); b.add(GEO.cone, 0xd8c8ae, { sx: 0.17, sy: 0.13, sz: 0.17, y: 0.05, uv: 1 }); b.add(GEO.cyl, 0x0a0807, { sx: 0.05, sy: 0.02, sz: 0.05, y: 0.115, uv: 1, j: 0 }); return b.mesh(MT.rubble).geometry; })(), MT.rubble, 9 * 12);
+function drawHoles() { let n = 0; const s = mine.shot; if (s && s.st !== "gone") s.cells.forEach((c, k) => { const f = s.holes[k]; for (let q = 0; q < 9 && n < 108; q++) { if (f * 9 < q + 0.6) break; const x = cx(c) + ((q % 3) - 1) * 0.92, z = cz(c) + (((q / 3) | 0) - 1) * 0.92; _m.makeTranslation(x, surfaceY(x, z), z); holeM.setMatrixAt(n++, _m); } }); if (n || holeM.count) { holeM.count = n; holeM.instanceMatrix.needsUpdate = true; } }
+/* survey tape around blocks you can dig, coloured by what is in them */
+const tapeG = (() => { const p = [], a = 1.36, w = 0.10; for (const [x0, z0, x1, z1] of [[-a, -a, a, -a + w], [-a, a - w, a, a], [-a, -a, -a + w, a], [a - w, -a, a, a]]) p.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); return g; })(), fillG = new THREE.PlaneGeometry(2.5, 2.5).rotateX(-Math.PI / 2);
+const flatM = (o) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, ...o }), tapeM = inst(tapeG, flatM({ opacity: 0.9, side: THREE.DoubleSide }), M * M, false), planM = inst(fillG, flatM({ opacity: 0.5 }), 12, false), pickM = new THREE.Mesh(tapeG, flatM({ color: 0xffffff, side: THREE.DoubleSide })); for (const m of [tapeM, planM, pickM]) { m.receiveShadow = false; m.renderOrder = 4; } pickM.visible = false; scene.add(pickM);
+await breathe();
+/* ---------- Particles: smoke, fire, spray ---------- */
+const MAXP=PHONE?460:800,pool=Array.from({length:MAXP},()=>({on:false}));
+const puffTex=(()=>{const s=512,o=new Uint8Array(s*s*4);for(let y=0;y<s;y++)for(let x=0;x<s;x++){const cx=x>=256?1:0,cy=y>=256?1:0,u=(x%256)/128-1,v=(y%256)/128-1,r=Math.hypot(u,v);let a=0,h=.5;const id=cy*2+cx;
+   if(id<2){const w=fbm(u*1.6+7+id*9,v*1.6+3,64,64,5),d=fbm(u*4.2+20+id*5,v*4.2+9,64,64,4);a=clamp((1-r*1.08+(w-.5)*1.25)*1.9,0,1)*sstep(1,.80,r);a*=.55+.6*d;h=clamp(.5+(d-.5)*1.7+(w-.5)*.8,0,1)}
+   else if(id===2){const w=fbm(u*2.4+3,v*2.4+40,64,64,5),d=noise(u*26+90,v*26+50,999),e=noise(u*60+90,v*60+50,999);a=clamp((1-r*1.05+(w-.5)*1.5)*1.5,0,1)*(.35+.65*sstep(.42,.72,d*.55+e*.5));a=Math.max(a*.9,sstep(.80,.86,e)*sstep(.98,.6,r)*.8);h=.75}
+   else a=Math.pow(clamp(1-r,0,1),2.4);const i=(y*s+x)*4;o[i]=a*255;o[i+1]=h*255;o[i+2]=0;o[i+3]=255}const t=tex(o,s,s);t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return t})();
+const pGeo=new THREE.InstancedBufferGeometry();pGeo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));pGeo.setIndex([0,1,2,0,2,3]);const iA=['aP','aC','aM'].map(k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(MAXP*4),4);a.setUsage(THREE.DynamicDrawUsage);pGeo.setAttribute(k,a);return a});
+const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{t:{value:puffTex},L:{value:SUN},uSky:{value:skyTex}},
+ vertexShader:`attribute vec4 aP,aC,aM;varying vec2 vU,vQ;varying vec4 vC;varying vec2 vM;varying vec3 vW;varying vec3 vR,vUp;void main(){float c=cos(aM.x),s=sin(aM.x);vec2 q=position.xy;vQ=q;vec2 r=vec2(c*q.x-s*q.y,s*q.x+c*q.y)*aP.w;r.y*=aM.w;vR=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]);vUp=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);vW=aP.xyz+vR*r.x+vUp*r.y;vec2 id=vec2(mod(aM.y,2.),floor(aM.y*.5));vU=(id+q*.49+.5)*.5;vC=aC;vM=vec2(aM.z,aM.x);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
+ fragmentShader:`uniform sampler2D t;uniform vec3 L;uniform samplerCube uSky;varying vec2 vU,vQ;varying vec4 vC;varying vec2 vM;varying vec3 vW,vR,vUp;void main(){vec4 x=texture2D(t,vU);float a=x.r*vC.a;if(a<.004)discard;
+  float c=cos(vM.y),s=sin(vM.y);vec2 q=vec2(c*vQ.x-s*vQ.y,s*vQ.x+c*vQ.y);vec3 F=normalize(cross(vR,vUp)),n=normalize(vR*q.x+vUp*q.y+F*sqrt(max(1.-dot(q,q),.05))*.8);float l=clamp(dot(n,L)*.55+.45,0.,1.)*(.55+.9*(x.g-.18));
+  vec3 lit=vC.rgb*(vec3(.30,.35,.40)*(.6+.4*n.y)+vec3(1.35,1.0,.70)*l);float back=pow(max(dot(normalize(vW-cameraPosition),L),0.),6.);lit+=vC.rgb*vec3(1.,.66,.36)*back*(1.-a)*.8;
+  float h=max(vM.x,0.),e=h*(.35+x.g*1.1);vec3 em=vec3(1.,.30,.045)*e*3.+vec3(1.,.72,.30)*pow(e,3.)*4.;gl_FragColor=vec4(lit*a*(1.-min(h,1.)*.7)+em*a,a*(1.-min(h,1.)*.35));if(vM.x<0.)gl_FragColor=vec4(vec3(1.,.70,.36)*-vM.x*a,0.);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`});
+const pMesh=new THREE.Mesh(pGeo,pMat);pMesh.frustumCulled=false;pMesh.renderOrder=10;scene.add(pMesh);
+let pNext=0;function emit(o){for(let k=0;k<MAXP;k++){const p=pool[pNext=(pNext+1)%MAXP];if(p.on&&k<MAXP-1&&!o.force)continue;Object.assign(p,{on:true,t:0,vx:0,vy:0,vz:0,g:0,drag:.6,wind:1,s0:1,s1:4,a:1,heat:0,cool:1,rot:rr(-3,3),spin:rr(-.25,.25),id:R01()<.5?0:1,r:.3,gg:.3,b:.3,fin:.08,st:1,life:2},o);return p}}
+const WIND=[1.1,.10,-.35];
+function stepParts(dt){for(const p of pool){if(!p.on)continue;p.t+=dt;if(p.t>=p.life){p.on=false;continue}const d=Math.exp(-p.drag*dt);p.vx=p.vx*d+WIND[0]*p.wind*(1-d);p.vz=p.vz*d+WIND[2]*p.wind*(1-d);p.vy=p.vy*(p.g?Math.exp(-p.drag*.4*dt):d)-p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.rot+=p.spin*dt;if(p.g&&p.y<-9.)p.on=false}}
+const order=[];function drawParts(){const c=cam.position;order.length=0;cam.getWorldDirection(_v);for(const p of pool)if(p.on){p.d=(p.x-c.x)*_v.x+(p.y-c.y)*_v.y+(p.z-c.z)*_v.z;if(p.d>0)order.push(p)}order.sort((a,b)=>b.d-a.d);let i=0;for(const p of order){const u=p.t/p.life,k=4*i++,s=lerp(p.s0,p.s1,p.grow?Math.pow(u,p.grow):1-Math.pow(1-u,1.8));iA[0].array.set([p.x,p.y,p.z,s],k);iA[1].array.set([p.r,p.gg,p.b,p.a*Math.min(1,p.t/p.fin)*Math.pow(1-u,p.fade||1)],k);iA[2].array.set([p.rot,p.id,p.heat>0?p.heat*Math.exp(-p.t*p.cool):p.heat,p.st],k)}pGeo.instanceCount=order.length;for(const a of iA){a.clearUpdateRanges();a.addUpdateRange(0,order.length*4);a.needsUpdate=true}}
+/* ---------- Machines ---------- */
+const YEL = 0xe59a12, DRK = 0x26272a, GRY = 0x6f7376, B = GEO.box, Y = GEO.cyl;
+const wheel = (r, w) => { const b = new Batch(); b.add(new THREE.TorusGeometry(r * 0.76, r * 0.24, 8, 22), 0x1b1a19, { sz: (w / r) * 2.1, uv: 1, j: 0 }); b.add(Y, 0x1b1a19, { rx: Math.PI / 2, sx: r * 0.93, sz: r * 0.93, sy: w * 0.86, uv: 1, j: 0 }); b.add(Y, YEL, { rx: Math.PI / 2, sx: r * 0.52, sz: r * 0.52, sy: w * 0.95, uv: 1, j: 0 }); b.add(Y, GRY, { rx: Math.PI / 2, sx: r * 0.24, sz: r * 0.24, sy: w * 1.08, uv: 1, j: 0 }); for (let k = 0; k < 20; k++) { const a = (k / 20) * 6.283; for (const s of [-1, 1]) b.add(B, 0x151413, { x: Math.cos(a) * r * 0.985, y: Math.sin(a) * r * 0.985, z: s * w * 0.24, rz: a + s * 0.25, sx: r * 0.07, sy: r * 0.13, sz: w * 0.42, uv: 1, j: 0 }); } return b.mesh(MT.paint).geometry; };
+const WF = wheel(0.33, 0.24), WR = wheel(0.33, 0.42), heapG = white(rough(18, 10, 0.16, 2.4, 23));
+function truckModel() {
+  const g = new THREE.Group(), b = new Batch(), gl = new Batch(); for (const s of [-1, 1]) b.add(B, DRK, { x: -0.02, y: 0.44, z: s * 0.17, sx: 1.95, sy: 0.18, sz: 0.09, j: 0 }); b.add(Y, DRK, { x: -0.62, y: 0.34, rx: Math.PI / 2, sx: 0.12, sz: 0.12, sy: 0.9, j: 0 }); b.add(Y, DRK, { x: 0.68, y: 0.34, rx: Math.PI / 2, sx: 0.08, sz: 0.08, sy: 0.95, j: 0 });
+  b.add(B, YEL, { x: 0.86, y: 0.72, sx: 0.56, sy: 0.44, sz: 0.6, uv: 0.6 }); b.add(B, 0x17181a, { x: 1.145, y: 0.7, sx: 0.02, sy: 0.38, sz: 0.5, j: 0 }); for (let i = 0; i < 7; i++) b.add(B, 0x3a3c3f, { x: 1.158, y: 0.54 + i * 0.054, sx: 0.012, sy: 0.014, sz: 0.48, j: 0 });
+  b.add(B, YEL, { x: 0.8, y: 0.965, sx: 0.74, sy: 0.045, sz: 1.32, uv: 0.6 }); b.add(B, YEL, { x: 1.13, y: 0.41, sx: 0.10, sy: 0.14, sz: 1.24, uv: 0.6 }); for (const s of [-1, 1]) { b.add(B, YEL, { x: 0.72, y: 0.72, z: s * 0.6, sx: 0.5, sy: 0.04, sz: 0.14, uv: 0.6 }); b.add(B, 0xfff1cf, { x: 1.186, y: 0.42, z: s * 0.5, sx: 0.012, sy: 0.07, sz: 0.13, j: 0 }); b.add(Y, 0x9da2a5, { x: 0.40, y: 0.50, z: s * 0.52, rz: Math.PI / 2, sx: 0.12, sz: 0.12, sy: 0.34, j: 0 }); }
+  b.add(B, YEL, { x: 0.74, y: 1.14, z: -0.40, sx: 0.42, sy: 0.33, sz: 0.40, uv: 0.6 }); b.add(B, YEL, { x: 0.76, y: 1.33, z: -0.40, sx: 0.52, sy: 0.04, sz: 0.48, uv: 0.6 }); gl.add(B, 0xffffff, { x: 0.958, y: 1.17, z: -0.40, sx: 0.012, sy: 0.19, sz: 0.33 }); for (const s of [-1, 1]) gl.add(B, 0xffffff, { x: 0.76, y: 1.17, z: -0.40 + s * 0.203, sx: 0.30, sy: 0.18, sz: 0.012 });
+  b.add(B, 0x4a4d50, { x: 0.74, y: 1.10, z: 0.36, sx: 0.36, sy: 0.24, sz: 0.36, j: 0 }); for (const z of [0.52, 0.2]) b.add(Y, 0x8f9497, { x: 1.0, y: 1.08, z, sx: 0.07, sz: 0.07, sy: 0.2, j: 0 });
+  const rail = (x0, z0, x1, z1) => { const l = Math.hypot(x1 - x0, z1 - z0), a = -Math.atan2(z1 - z0, x1 - x0); for (const y of [1.10, 1.21]) b.add(B, 0xd9d6cc, { x: (x0 + x1) / 2, y, z: (z0 + z1) / 2, ry: a, sx: l, sy: 0.012, sz: 0.012, j: 0 }); for (let i = 0; i <= 3; i++) b.add(B, 0xd9d6cc, { x: lerp(x0, x1, i / 3), y: 1.10, z: lerp(z0, z1, i / 3), sx: 0.012, sy: 0.23, sz: 0.012, j: 0 }); }; rail(1.15, -0.64, 1.15, 0.64); rail(0.5, 0.65, 1.15, 0.65); b.add(B, 0xcfccc2, { x: 1.2, y: 0.68, z: 0.36, rx: 0.5, sx: 0.02, sy: 0.7, sz: 0.09, j: 0 });
+  const wh = []; for (const [x, z, G] of [[0.68, -0.52, WF], [0.68, 0.52, WF], [-0.62, -0.41, WR], [-0.62, 0.41, WR]]) { const w = new THREE.Mesh(G, MT.paint); w.position.set(x, 0.33, z); w.castShadow = true; g.add(w); wh.push(w); }
+  /* dump body, hinged at the back */
+  const bed = new THREE.Group(), d = new Batch(); bed.position.set(-0.82, 0.62, 0); d.add(B, YEL, { x: 0.62, y: 0.12, rz: 0.10, sx: 1.42, sy: 0.05, sz: 1.14, uv: 0.6 }); d.add(B, YEL, { x: 1.36, y: 0.44, rz: -0.42, sx: 0.05, sy: 0.56, sz: 1.2, uv: 0.6 }); d.add(B, YEL, { x: 1.72, y: 0.735, rz: 0.03, sx: 0.60, sy: 0.045, sz: 1.24, uv: 0.6 });
+  for (const s of [-1, 1]) { const z0 = s * 0.60, V = [[-0.12, 0.05], [1.33, 0.18], [1.50, 0.74], [-0.18, 0.56]].map((p) => [...p]); for (const o of [0, 0.045]) { const q = V.map(([x, y]) => [x, y, z0 + s * o]); (o ? s > 0 : s < 0) ? d.quad(q[0], q[1], q[2], q[3], C(YEL)) : d.quad(q[3], q[2], q[1], q[0], C(YEL)); } d.add(B, YEL, { x: 0.66, y: 0.655, z: z0 + s * 0.03, rz: 0.107, sx: 1.72, sy: 0.07, sz: 0.10, uv: 0.6 }); for (let i = 0; i < 6; i++) d.add(B, YEL, { x: 0.02 + i * 0.27, y: 0.36 + i * 0.026, z: z0 + s * 0.065, sx: 0.055, sy: 0.55, sz: 0.06, uv: 0.6 }); }
+  for (let i = 0; i < 6; i++) d.add(B, 0xb87a10, { x: 0.02 + i * 0.25, y: 0.065 + i * 0.025, sx: 0.06, sy: 0.08, sz: 1.12, uv: 0.6 }); const dm = d.mesh(new THREE.MeshStandardMaterial({ ...{ map: T.paint.map, normalMap: T.paint.normalMap, vertexColors: true, roughness: 0.5, metalness: 0.15, side: THREE.DoubleSide } })); bed.add(dm);
+  const load = new THREE.Mesh(heapG, new THREE.MeshStandardMaterial({ map: T.rock.map, normalMap: T.rock.normalMap, roughness: 1 })); load.castShadow = load.receiveShadow = true; load.position.set(0.66, 0.3, 0); bed.add(load); const bm = b.mesh(MT.paint), gm = gl.mesh(MT.glass); g.add(bm, gm, bed); scene.add(g); return { g, wh, bed, load, roll: 0 };
+}
+const tracks = (b, L, W, H, off) => { for (const s of [-1, 1]) { b.add(B, 0x2b2a28, { y: H / 2, z: s * off, sx: L - H, sy: H, sz: W, uv: 1, j: 0 }); for (const e of [-1, 1]) b.add(Y, 0x2b2a28, { x: (e * (L - H)) / 2, y: H / 2, z: s * off, rx: Math.PI / 2, sx: H / 2, sz: H / 2, sy: W, uv: 1, j: 0 }); for (let i = 0; i < 13; i++) for (const y of [0.0, H]) b.add(B, 0x4a4743, { x: lerp(-(L - H) / 2, (L - H) / 2, i / 12), y, z: s * off, sx: 0.045, sy: 0.03, sz: W * 1.04, uv: 1, j: 0 }); for (let i = 0; i < 5; i++) b.add(Y, 0x5b5853, { x: lerp(-(L - H) / 2, (L - H) / 2, i / 4), y: H * 0.42, z: s * (off + W / 2), rx: Math.PI / 2, sx: H * 0.27, sz: H * 0.27, sy: 0.03, j: 0 }); } };
+const LB = 1.55, LS = 1.12;
+function diggerModel() {
+  const g = new THREE.Group(), b = new Batch(); tracks(b, 1.7, 0.36, 0.36, 0.5); b.add(B, DRK, { y: 0.30, sx: 0.9, sy: 0.2, sz: 0.75, j: 0 }); b.add(Y, DRK, { y: 0.44, sx: 0.36, sz: 0.36, sy: 0.1, j: 0 }); g.add(b.mesh(MT.paint));
+  const up = new THREE.Group(), u = new Batch(), gl = new Batch(); up.position.y = 0.49; u.add(B, YEL, { x: -0.18, y: 0.08, sx: 1.4, sy: 0.10, sz: 1.06, uv: 0.6 }); u.add(B, YEL, { x: -0.42, y: 0.36, sx: 0.92, sy: 0.46, sz: 1.04, uv: 0.6 }); u.add(B, 0x3a3b3d, { x: -0.92, y: 0.30, sx: 0.16, sy: 0.5, sz: 1.06, j: 0 }); for (let i = 0; i < 6; i++) u.add(B, 0x2c2d2f, { x: -0.62 + i * 0.09, y: 0.38, z: 0.525, sx: 0.05, sy: 0.26, sz: 0.012, j: 0 }); u.add(Y, 0x55585b, { x: -0.66, y: 0.70, z: 0.2, sx: 0.05, sz: 0.05, sy: 0.26, j: 0 }); u.add(B, 0x2c2d2f, { x: -0.40, y: 0.60, sx: 0.5, sy: 0.02, sz: 0.6, j: 0 });
+  u.add(B, YEL, { x: 0.30, y: 0.44, z: -0.36, sx: 0.44, sy: 0.62, sz: 0.34, uv: 0.6 }); gl.add(B, 0xffffff, { x: 0.525, y: 0.50, z: -0.36, sx: 0.012, sy: 0.44, sz: 0.28 }); for (const s of [-1, 1]) gl.add(B, 0xffffff, { x: 0.31, y: 0.56, z: -0.36 + s * 0.172, sx: 0.34, sy: 0.28, sz: 0.012 }); up.add(u.mesh(MT.paint), gl.mesh(MT.glass));
+  const arm = (L, h0, h1, w, fn) => { const q = new THREE.Group(), a = new Batch(), n = 5; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, h = lerp(h0, h1, Math.abs(t - 0.4) * 1.7); a.add(B, YEL, { x: L * t, y: fn ? fn(t) : 0, rz: fn ? Math.atan((fn(t + 0.05) - fn(t - 0.05)) / (0.1 * L)) : 0, sx: (L / n) * 1.12, sy: h, sz: w, uv: 0.6, j: 0.01 }); } for (const x of [0, L]) a.add(Y, DRK, { x, rx: Math.PI / 2, sx: 0.06, sz: 0.06, sy: w * 1.5, j: 0 }); q.add(a.mesh(MT.paint)); return q; };
+  const boom = arm(LB, 0.24, 0.15, 0.2, (t) => Math.sin(t * Math.PI) * 0.22), stick = arm(LS, 0.19, 0.11, 0.15), buck = new THREE.Group(), k = new Batch(); boom.position.set(0.32, 0.22, 0.06); stick.position.x = LB; buck.position.x = LS;
+  for (const z of [-0.2, 0.2]) k.add(B, 0x4d4a45, { x: 0.12, y: -0.16, z, sx: 0.34, sy: 0.34, sz: 0.03, j: 0 }); k.add(B, 0x4d4a45, { x: 0.29, y: -0.16, sx: 0.03, sy: 0.36, sz: 0.42, j: 0 }); k.add(B, 0x4d4a45, { x: 0.13, y: 0.0, sx: 0.32, sy: 0.03, sz: 0.42, j: 0 }); k.add(B, 0x4d4a45, { x: 0.13, y: -0.33, sx: 0.32, sy: 0.03, sz: 0.42, j: 0 }); for (let i = 0; i < 5; i++) k.add(B, 0x9a958b, { x: -0.08, y: -0.33, z: -0.17 + i * 0.085, sx: 0.12, sy: 0.035, sz: 0.04, j: 0 }); buck.add(k.mesh(MT.steel)); const ore = new THREE.Mesh(heapG, new THREE.MeshStandardMaterial({ map: T.rock.map, roughness: 1 })); ore.position.set(0.09, -0.17, 0); ore.scale.set(0.2, 0.16, 0.2); buck.add(ore);
+  const ram = (r) => { const m = new THREE.Mesh(Y, new THREE.MeshStandardMaterial({ color: 0xc9ccd0, metalness: 0.9, roughness: 0.25 })); m.scale.set(r, 1, r); m.castShadow = true; up.add(m); return m; }; stick.add(buck); boom.add(stick); up.add(boom); g.add(up); scene.add(g); return { g, up, boom, stick, buck, ore, rams: [ram(0.035), ram(0.03)], p: [1.7, 0.2, 0.6] };
+}
+/* arm pose from a wanted bucket-pin position in front of the house; curl: bucket angle to the ground */
+function reach(m, x, y, curl) { const dx = x - 0.32, dy = y - 0.71, d = clamp(Math.hypot(dx, dy), 0.55, LB + LS - 0.02), a = Math.atan2(dy, dx), A = Math.acos(clamp((LB * LB + d * d - LS * LS) / (2 * LB * d), -1, 1)), E = Math.acos(clamp((LB * LB + LS * LS - d * d) / (2 * LB * LS), -1, 1)); m.boom.rotation.z = a + A; m.stick.rotation.z = E - Math.PI; m.buck.rotation.z = curl - (a + A) - (E - Math.PI); const bx = 0.32 + Math.cos(a + A) * LB, by = 0.22 + Math.sin(a + A) * LB, q = (r, x0, y0, x1, y1) => { r.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.06); r.scale.y = Math.hypot(x1 - x0, y1 - y0); r.rotation.z = Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2; }; q(m.rams[0], 0.5, 0.12, lerp(0.32, bx, 0.45), lerp(0.22, by, 0.45) + 0.08); const an = a + A + E - Math.PI; q(m.rams[1], lerp(0.32, bx, 0.55), lerp(0.22, by, 0.55) + 0.3, bx - Math.cos(an) * 0.18, by - Math.sin(an) * 0.18 + 0.1); }
+function rigModel() {
+  const g = new THREE.Group(), b = new Batch(), gl = new Batch(); tracks(b, 1.35, 0.28, 0.3, 0.38); b.add(B, 0xc8541c, { x: -0.1, y: 0.42, sx: 1.3, sy: 0.12, sz: 0.86, uv: 0.6 }); b.add(B, 0xc8541c, { x: -0.36, y: 0.68, sx: 0.72, sy: 0.42, sz: 0.8, uv: 0.6 }); b.add(B, 0xe8e2d2, { x: 0.22, y: 0.72, z: -0.26, sx: 0.36, sy: 0.5, sz: 0.34, uv: 0.6 }); gl.add(B, 0xffffff, { x: 0.404, y: 0.78, z: -0.26, sx: 0.012, sy: 0.3, sz: 0.28 }); b.add(Y, 0x4b4e51, { x: -0.5, y: 0.98, z: 0.2, sx: 0.05, sz: 0.05, sy: 0.24, j: 0 });
+  for (const [x, z] of [[0.5, 0.05], [0.5, 0.31], [0.74, 0.05], [0.74, 0.31]]) b.add(B, 0x8d8a83, { x, y: 1.45, z, sx: 0.03, sy: 2.3, sz: 0.03, j: 0 }); for (let i = 0; i < 9; i++) { b.add(B, 0x8d8a83, { x: 0.62, y: 0.4 + i * 0.26, z: 0.05, rz: i & 1 ? 0.8 : -0.8, sx: 0.32, sy: 0.018, sz: 0.018, j: 0 }); b.add(B, 0x8d8a83, { x: 0.5, y: 0.4 + i * 0.26, z: 0.18, rx: i & 1 ? 0.8 : -0.8, sx: 0.018, sy: 0.32, sz: 0.018, j: 0 }); } g.add(b.mesh(MT.paint), gl.mesh(MT.glass)); const p = new Batch(); p.add(Y, 0xa9a59c, { y: 0.9, sx: 0.035, sz: 0.035, sy: 1.8, j: 0 }); p.add(B, 0x3b3d40, { y: 1.75, sx: 0.2, sy: 0.22, sz: 0.2, j: 0 }); const pipe = p.mesh(MT.steel); pipe.position.set(0.62, 0.35, 0.18); g.add(pipe); scene.add(g); return { g, pipe };
+}
+
+/* ---------- Plant, rail and yard ---------- */
+const PX4 = [0, 2.4, 6.9, 11.4, 15.9], PZ = 29.8, RZ = 35;
+const pileM = [], wasteM = new THREE.Mesh(white(rough(40, 22, 0.13, 1.6, 57)), MT.rubble.clone());
+{
+  const b = new Batch(), s = new Batch(), r = new Batch(), CON = 0x9b958a, SHED = 0x6b7f86, RAILC = 0x7d6a58; const post = (x, y, z, w, c = GRY) => b.add(B, c, { x, y: y / 2, z, sx: w, sy: y, sz: w, uv: 0.6 });
+  /* dump hopper: a concrete lip, a steel-lined pit, the crusher house behind it */
+  b.add(B, CON, { x: -7, y: 0.13, z: 26.45, sx: 8.2, sy: 0.26, sz: 0.26, uv: 0.5 }); for (const x of [-11.1, -2.9]) b.add(B, CON, { x, y: 0.45, z: 27.4, sx: 0.3, sy: 0.9, sz: 2.1, uv: 0.5 }); b.add(B, CON, { x: -7, y: 0.9, z: 28.5, sx: 8.5, sy: 1.8, sz: 0.3, uv: 0.5 }); b.add(B, 0x120f0d, { x: -7, y: 0.02, z: 27.5, sx: 8, sy: 0.04, sz: 1.9, j: 0 }); for (let i = 0; i < 13; i++) s.add(B, 0x5e5850, { x: -10.7 + i * 0.62, y: 0.08, z: 27.5, sx: 0.09, sy: 0.12, sz: 1.9, j: 0 });
+  b.add(B, SHED, { x: -7, y: 2.7, z: 30.6, sx: 5.4, sy: 3.4, sz: 3.6, uv: 0.4 }); for (let i = 0; i < 27; i++) for (const q of [-1, 1]) b.add(B, SHED, { x: -9.6 + i * 0.2, y: 2.7, z: 30.6 + q * 1.82, sx: 0.09, sy: 3.4, sz: 0.05, uv: 0.4 }); for (const q of [-1, 1]) b.add(B, 0x596a70, { x: -7, y: 4.62, z: 30.6 + q * 0.95, rx: q * 0.22, sx: 5.8, sy: 0.08, sz: 2.05, uv: 0.4 }); for (const x of [-9.4, -4.6]) for (const z of [29, 32.2]) post(x, 1.2, z, 0.22); b.add(B, YEL, { x: -7, y: 1.55, z: 28.76, sx: 5.4, sy: 0.05, sz: 0.05 }); s.add(Y, 0x9da2a5, { x: -9, y: 5.4, z: 31.3, sx: 0.2, sz: 0.2, sy: 1.6 });
+  const conv = (ax, ay, az, bx, by, bz, legs) => { const l = Math.hypot(bx - ax, by - ay, bz - az), h = Math.hypot(bx - ax, bz - az), ry = -Math.atan2(bz - az, bx - ax), rz = Math.atan2(by - ay, h), mx = (ax + bx) / 2, my = (ay + by) / 2, mz = (az + bz) / 2, m = new THREE.Matrix4().makeTranslation(mx, my, mz).multiply(new THREE.Matrix4().makeRotationY(ry)).multiply(new THREE.Matrix4().makeRotationZ(rz)), a = (c, o) => b.add(B, c, { ...o, m, j: 0 }); a(0x1f1d1c, { y: 0.10, sx: l, sy: 0.05, sz: 0.5 }); for (const q of [-1, 1]) { a(0xb7b2a6, { y: -0.14, z: q * 0.34, sx: l, sy: 0.05, sz: 0.05 }); a(0xb7b2a6, { y: 0.16, z: q * 0.34, sx: l, sy: 0.05, sz: 0.05 }); const n = Math.max(2, Math.round(l / 0.6)); for (let i = 0; i < n; i++) a(0xb7b2a6, { x: -l / 2 + ((i + 0.5) * l) / n, z: q * 0.34, rz: i & 1 ? 0.5 : -0.5, sx: 0.6, sy: 0.025, sz: 0.025 }); } for (let i = 1; i <= legs; i++) { const t = i / (legs + 1), x = lerp(ax, bx, t), y = lerp(ay, by, t), z = lerp(az, bz, t); for (const q of [-1, 1]) b.add(B, 0x8d8a83, { x: x + Math.sin(ry) * 0.34 * q, y: y / 2 - 0.08, z: z + Math.cos(ry) * 0.34 * q, sx: 0.1, sy: y - 0.1, sz: 0.1, j: 0 }); } };
+  conv(-4.4, 1.5, 30.2, 0.6, 5, 30.2, 2); conv(0.2, 5.0, PZ, 17.4, 5.0, PZ, 5); for (let i = 1; i < 5; i++) { b.add(B, 0x555b5e, { x: PX4[i], y: 4.6, z: PZ, sx: 0.6, sy: 0.7, sz: 0.6, j: 0 }); }
+  /* reclaim tunnel, loading silo over the track */
+  conv(11.2, 0.5, 32.2, 7.2, 4.9, RZ - 0.1, 1); b.add(Y, 0xb9b4a8, { x: 6.8, y: 4.9, z: RZ, sx: 1.15, sz: 1.15, sy: 2.4, uv: 0.4 }); b.add(GEO.cone, 0x8f8b81, { x: 6.8, y: 6.4, z: RZ, sx: 1.25, sz: 1.25, sy: 0.6, uv: 0.4 }); b.add(GEO.cone, 0x8f8b81, { x: 6.8, y: 3.2, z: RZ, rx: Math.PI, sx: 1.1, sz: 1.1, sy: 1.1, uv: 0.4 }); for (const x of [5.6, 8]) for (const z of [RZ - 1.35, RZ + 1.35]) post(x, 4.4, z, 0.16);
+  /* track */
+  for (const z of [RZ - 0.42, RZ + 0.42]) s.add(B, 0x8b8178, { y: 0.17, z, sx: 560, sy: 0.08, sz: 0.06, uv: 0.2, j: 0 }); for (let x = -70; x < 70; x += 0.62) r.add(B, RAILC, { x, y: 0.10, z: RZ, sx: 0.2, sy: 0.09, sz: 1.35, uv: 0.7 }); r.add(B, 0x9a8a78, { y: 0.02, z: RZ, sx: 560, sy: 0.1, sz: 1.9, uv: 0.3 });
+  /* yard: office, tanks, light masts, power line */
+  const off = (x, z, w, d, c) => { b.add(B, c, { x, y: 0.62, z, sx: w, sy: 0.9, sz: d, uv: 0.5 }); b.add(B, 0x77736a, { x, y: 1.1, z, sx: w + 0.2, sy: 0.07, sz: d + 0.2, uv: 0.5 }); for (let i = 0; i < 4; i++) b.add(B, 0x161c20, { x: x - w / 2 + ((i + 0.5) * w) / 4, y: 0.72, z: z - d / 2 - 0.005, sx: 0.4, sy: 0.32, sz: 0.02, j: 0 }); }; off(-19, 31.4, 4.2, 1.4, 0xd8d2c2); off(-24.5, 31.4, 4.2, 1.4, 0xc9c2b0); for (const x of [-14.6, -13]) { s.add(Y, 0xd9d8d2, { x, y: 0.95, z: 31.4, sx: 0.65, sz: 0.65, sy: 1.8, uv: 0.4 }); }
+  for (const [x, z] of [[-21.6, 9], [21.8, -8], [21.8, 14], [-11.7, 27], [19, 25.5]]) { b.add(Y, 0x8d8a83, { x, y: 2.4, z, sx: 0.06, sz: 0.06, sy: 4.8, j: 0 }); b.add(B, 0x55585b, { x, y: 4.8, z, sx: 0.8, sy: 0.3, sz: 0.12, j: 0 }); for (let i = 0; i < 3; i++) b.add(B, 0xfff4d8, { x: x - 0.26 + i * 0.26, y: 4.8, z: z + 0.065, sx: 0.2, sy: 0.22, sz: 0.01, j: 0 }); }
+  for (let x = -90; x <= 90; x += 15) { const z = 40.5; b.add(Y, 0x6d5744, { x, y: 2.8, z, sx: 0.1, sz: 0.1, sy: 5.6 }); b.add(B, 0x6d5744, { x, y: 5.2, z, sx: 0.1, sy: 0.12, sz: 1.8 }); if (x < 90) for (const q of [-0.8, 0, 0.8]) for (let i = 0; i < 5; i++) { const y = (t) => 5.3 - 0.7 * (1 - (2 * t - 1) ** 2), a = i / 5, c = (i + 1) / 5; b.add(B, 0x1c1b1a, { x: x + (a + c) * 7.5, y: (y(a) + y(c)) / 2, z: z + q, rz: Math.atan((y(c) - y(a)) / 3), sx: 3.02, sy: 0.02, sz: 0.02, j: 0 }); } }
+  for (const m of [b.mesh(MT.paint), s.mesh(MT.steel), r.mesh(MT.rubble)]) scene.add(m);
+  const pileG = (() => { const g = new THREE.CylinderGeometry(0.02, 1, 1, 44, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) + 0.5, z = p.getZ(i), n = fbm(x * 3 + 20, z * 3 + y * 3 + 20, 999, 999, 4) - 0.5, k = 1 + n * 0.3 * (1 - y * 0.6); p.setXYZ(i, x * k, Math.max(-0.02, y * (1 + n * 0.1) - 0.06 * sstep(0.85, 1, y)), z * k); } g.computeVertexNormals(); return white(g); })();
+  for (let i = 1; i < 5; i++) { const m = new THREE.Mesh(pileG, MT.rubble.clone()); m.material.color.setRGB(...ROCKC[i].map((v) => v * 1.7)); m.position.set(PX4[i], 0, PZ); m.rotation.y = i * 1.3; m.castShadow = m.receiveShadow = true; scene.add(m); pileM[i] = m; }
+  wasteM.material.color.setRGB(0.80, 0.58, 0.38); wasteM.castShadow = wasteM.receiveShadow = true; scene.add(wasteM);
+}
+/* train */
+const WL = 3.1, WAG = 11, loco = new THREE.Group(), wagM = [], ldM = inst(heapG, new THREE.MeshStandardMaterial({ map: T.rock.map, normalMap: T.rock.normalMap, roughness: 1, vertexColors: true }), WAG);
+{
+  const b = new Batch(), gl = new Batch(), RED = 0xa8321f, bog = (q, x) => { q.add(B, 0x252423, { x, y: 0.32, sx: 1.0, sy: 0.16, sz: 0.74, j: 0 }); for (const dx of [-0.32, 0.32]) for (const z of [-0.42, 0.42]) q.add(Y, 0x4b4744, { x: x + dx, y: 0.34, z, rx: Math.PI / 2, sx: 0.19, sz: 0.19, sy: 0.08, j: 0 }); };
+  bog(b, -1.5); bog(b, 1.5); b.add(B, 0x2b2b2c, { y: 0.56, sx: 5, sy: 0.16, sz: 1.2, j: 0 }); b.add(B, RED, { x: 0.35, y: 1.12, sx: 3.5, sy: 0.96, sz: 0.86, uv: 0.5 }); b.add(B, RED, { x: -1.78, y: 1.26, sx: 0.8, sy: 1.26, sz: 1.14, uv: 0.5 }); b.add(B, RED, { x: -2.32, y: 0.92, sx: 0.34, sy: 0.6, sz: 0.8, uv: 0.5 }); b.add(B, 0xe8dcc0, { x: 0.3, y: 1.0, sx: 3.52, sy: 0.12, sz: 0.88, uv: 0.5 }); for (let i = 0; i < 5; i++) b.add(Y, 0x3b3c3e, { x: 0.0 + i * 0.4, y: 1.63, sx: 0.15, sz: 0.15, sy: 0.08, j: 0 }); for (const z of [-0.58, 0.58]) { for (const y of [0.92, 1.12]) b.add(B, 0xe8dcc0, { x: 0.3, y, z, sx: 3.9, sy: 0.02, sz: 0.02, j: 0 }); gl.add(B, 0xffffff, { x: -1.78, y: 1.56, z: z * 0.995, sx: 0.5, sy: 0.3, sz: 0.012 }); } gl.add(B, 0xffffff, { x: -2.186, y: 1.6, sx: 0.012, sy: 0.3, sz: 0.9 }); b.add(B, 0xfff4d8, { x: -2.5, y: 1.1, sx: 0.01, sy: 0.12, sz: 0.24, j: 0 }); loco.add(b.mesh(MT.paint), gl.mesh(MT.glass)); scene.add(loco);
+  const w = new Batch(); bog(w, -0.95); bog(w, 0.95); w.add(B, 0x2b2b2c, { y: 0.5, sx: 2.95, sy: 0.12, sz: 0.5, j: 0 }); for (const s of [-1, 1]) { w.add(B, 0x6f5143, { y: 1.02, z: s * 0.58, sx: 2.8, sy: 0.9, sz: 0.05, uv: 0.5 }); w.add(B, 0x6f5143, { x: s * 1.38, y: 1.02, rz: 0, sx: 0.05, sy: 0.9, sz: 1.16, uv: 0.5 }); for (let i = 0; i < 9; i++) w.add(B, 0x614639, { x: -1.3 + i * 0.325, y: 1.02, z: s * 0.63, sx: 0.06, sy: 0.9, sz: 0.06, uv: 0.5 }); } w.add(B, 0x6f5143, { y: 0.62, sx: 2.7, sy: 0.05, sz: 1.1, uv: 0.5 }); const g = w.mesh(MT.paint).geometry; const im = inst(g, MT.paint, WAG); wagM.push(im);
+}
+await breathe();
+const snd = {
+  ctx: null, on: true, quiet: false,
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+        const c = (this.ctx = new A()), k = c.createDynamicsCompressor(); this.out = c.createGain(); this.out.gain.value = this.on ? 0.85 : 0; this.out.connect(k); k.connect(c.destination);
+        const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = R01() * 2 - 1; this.noise = b;
+        const ir = c.createBuffer(2, (c.sampleRate * 2.6) | 0, c.sampleRate); for (let q = 0; q < 2; q++) { const e = ir.getChannelData(q); let y = 0; for (let i = 0; i < e.length; i++) { y += (R01() * 2 - 1 - y) * 0.35; e[i] = y * Math.pow(1 - i / e.length, 2.8) * 1.6; } }
+        const cv = c.createConvolver(); cv.buffer = ir; this.rev = c.createGain(); this.rev.gain.value = 0.5; this.rev.connect(cv); cv.connect(this.out);
+        const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), o = c.createOscillator(), og = c.createGain(); s.buffer = b; s.loop = true; f.type = "bandpass"; f.frequency.value = 170; f.Q.value = 0.4; g.gain.value = 0.012; o.frequency.value = 0.11; og.gain.value = 0.004; o.connect(og); og.connect(g.gain); s.connect(f); f.connect(g); g.connect(this.out); s.start(); o.start();
+      }
+      if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
+    } catch (e) {}
+  },
+  ok() { return this.on && this.ctx && this.ctx.state === "running"; },
+  env(node, d, v, at, wet, atk) { const c = this.ctx, t = c.currentTime + at, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0002), t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + d); node.connect(g); g.connect(this.out); if (wet) { const w = c.createGain(); w.gain.value = wet; g.connect(w); w.connect(this.rev); } return t; },
+  n(type, f0, f1, q, d, v, at = 0, wet = 0, atk = 0.004) { const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = this.noise; f.type = type; f.Q.value = q; s.connect(f); const t = this.env(f, d, v, at, wet, atk); f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); s.start(t, R01() * 1.2, d + 0.05); },
+  o(type, f0, f1, d, v, at = 0, wet = 0, atk = 0.004) { const o = this.ctx.createOscillator(); o.type = type; const t = this.env(o, d, v, at, wet, atk); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); o.start(t); o.stop(t + d + 0.05); },
+  near(x, z) { return clamp(26 / (now.p.distanceTo(_v.set(x, 0, z)) + 4), 0.12, 1.1); },
+  boom(k) { if (!this.ok()) return; this.n("lowpass", 2200, 60, 0.7, 1.7, 1.0 * k, 0, 0.8); this.o("sine", 74, 24, 1.1, 0.95 * k, 0, 0.3); this.n("lowpass", 260, 50, 0.6, 3.2, 0.5 * k, 0.12, 0.7, 0.05); for (let i = 0; i < 10; i++) this.n("lowpass", rr(300, 1000), 160, 0.9, rr(0.08, 0.2), rr(0.05, 0.2) * k, rr(0.5, 2.6), 0.3); },
+  scoop(v) { if (!this.ok()) return; this.n("lowpass", 520, 170, 0.9, 0.8, 0.3 * v, 0, 0.2, 0.2); this.o("sawtooth", 62, 88, 0.8, 0.05 * v, 0, 0, 0.2); for (let i = 0; i < 5; i++) this.n("bandpass", rr(500, 1600), 300, 1.2, rr(0.04, 0.1), rr(0.05, 0.16) * v, rr(0.1, 0.8), 0.2); },
+  tip(v) { if (!this.ok()) return; this.n("lowpass", 1300, 200, 0.7, 1.9, 0.5 * v, 0.7, 0.3, 0.3); for (let i = 0; i < 12; i++) this.n("bandpass", rr(300, 1500), 220, 1, rr(0.05, 0.14), rr(0.08, 0.24) * v, 0.8 + rr(0, 1.6), 0.3); for (let i = 0; i < 3; i++) this.o("square", 1150, 1150, 0.16, 0.012 * v, i * 0.36, 0.1); },
+  siren() { if (!this.ok()) return; for (let i = 0; i < 3; i++) { this.o("sawtooth", 430, 760, 0.42, 0.05, i * 0.62, 0.7, 0.08); this.o("sawtooth", 760, 430, 0.3, 0.035, i * 0.62 + 0.36, 0.7, 0.04); } },
+  horn() { if (!this.ok()) return; for (const [a, d] of [[0, 0.9], [1.15, 0.5], [1.85, 1.4]]) for (const f of [311, 370, 466]) this.o("sawtooth", f, f * 0.995, d, 0.028, a, 0.9, 0.06); },
+  cash() { if (!this.ok()) return; [1319, 1760, 2093].forEach((f, i) => this.o("sine", f, f, 0.35, 0.07, i * 0.07, 0.3, 0.002)); },
+  click() { if (!this.ok()) return; this.o("triangle", 720, 520, 0.05, 0.12); }, no() { if (!this.ok()) return; this.o("triangle", 210, 160, 0.14, 0.16); },
+  buy() { if (!this.ok()) return; this.n("bandpass", 2200, 900, 1, 0.08, 0.25); [523, 659, 988].forEach((f, i) => this.o("triangle", f, f, 0.22, 0.08, 0.03 + i * 0.06, 0.2)); },
+  engines(v) { if (!this.ctx) return; if (!this.eng) { const c = this.ctx, g = (this.eng = c.createGain()), f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 210; g.gain.value = 0; for (const q of [41, 43.5, 62]) { const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.value = q; o.connect(f); o.start(); } f.connect(g); g.connect(this.out); } this.eng.gain.setTargetAtTime(v, this.ctx.currentTime, 0.4); },
+  mute() { if (this.out) this.out.gain.value = this.on ? 0.85 : 0; },
+};
+/* ---------- Dust and fire ---------- */
+const DUSTC = [[0.60, 0.46, 0.33], [0.20, 0.19, 0.185], [0.47, 0.35, 0.28], [0.42, 0.47, 0.40], [0.66, 0.53, 0.32]];
+const FX = {
+  puff(x, y, z, t, n, s, a = 0.3, up = 0.5) { const c = DUSTC[t]; for (let i = 0; i < n; i++) emit({ x: x + rr(-0.5, 0.5) * s, y: y + rr(0, 0.3) * s, z: z + rr(-0.5, 0.5) * s, vx: rr(-0.6, 0.6) * s, vy: rr(0.2, 1) * up, vz: rr(-0.6, 0.6) * s, drag: 1.1, life: rr(1.4, 3), s0: 0.22 * s, s1: rr(0.9, 1.7) * s, a: a * rr(0.6, 1), r: c[0], gg: c[1], b: c[2], fin: 0.15, wind: 0.8 }); },
+  shot(i) {
+    const x = cx(i), z = cz(i), y = -mine.depth[i] * BH, t = mine.type[i * LV + mine.depth[i]], c = mix3(DUSTC[0], DUSTC[t], 0.45), L = PHONE ? 0.65 : 1; emit({ x, y: y + 0.2, z, life: 0.12, s0: 0.6, s1: 1.9, a: 0.5, id: 3, heat: -1.5, fin: 0.001, force: 1 });
+    for (let k = 0; k < 9 * L; k++) emit({ x: x + rr(-1, 1), y: y + 0.1, z: z + rr(-1, 1), vx: rr(-1.4, 1.4), vy: rr(3, 7.5), vz: rr(-1.4, 1.4), g: 5, drag: 0.9, wind: 0.3, life: rr(1.2, 2.2), s0: 0.3, s1: rr(1.2, 2.2), a: 0.95, r: c[0] * 0.6, gg: c[1] * 0.6, b: c[2] * 0.6, id: R01() < 0.45 ? 2 : 0, fin: 0.05, force: 1 });
+    for (let k = 0; k < 9 * L; k++) emit({ x: x + rr(-1.5, 1.5), y: y + rr(0, 0.6), z: z + rr(-1.5, 1.5), vx: rr(-1.6, 1.6), vy: rr(0.6, 2.2), vz: rr(-1.6, 1.6), drag: 0.9, life: rr(3, 6.5), s0: 0.8, s1: rr(2.6, 4.6), a: 0.6, r: c[0], gg: c[1], b: c[2], fin: 0.25, wind: 1 });
+    for (let k = 0; k < 14 * L; k++) { const a = rr(0, 6.28), q = rr(0.5, 3.6); fly1(x + rr(-1, 1), y + 0.4, z + rr(-1, 1), Math.cos(a) * q, rr(4, 9.5), Math.sin(a) * q, rr(0.05, 0.22), t); }
+  },
+};
+const FLY = 220, flyM = inst(white(GEO.rocks[1].clone()), MT.rubble, FLY), flys = Array.from({ length: FLY }, () => ({ t: 0 })); let fN = 0;
+const fly1 = (x, y, z, vx, vy, vz, s, t) => Object.assign(flys[(fN = (fN + 1) % FLY)], { t: 3.2, x, y, z, vx, vy, vz, s, r: rr(0, 6), w: rr(-9, 9), c: R01() < 0.5 ? ROCKC[t] : ROCKC[0], k: rr(0.8, 1.6) });
+const fcol = C(0);
+function stepFly(dt) { let n = 0; for (const f of flys) { if (f.t <= 0) continue; f.t -= dt; f.vy -= 11 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.r += f.w * dt; const g = surfaceY(f.x, f.z) + f.s * 0.3; if (f.y < g && f.vy < 0) { f.y = g; f.vy *= -0.25; f.vx *= 0.5; f.vz *= 0.5; f.w *= 0.4; } const s = f.s * Math.min(1, f.t * 2); _m.compose(_v.set(f.x, f.y, f.z), _q.setFromEuler(_e.set(f.r, f.r * 0.7, 0)), _w.setScalar(s)); flyM.setMatrixAt(n, _m); flyM.setColorAt(n++, fcol.setRGB(f.c[0] * f.k, f.c[1] * f.k, f.c[2] * f.k)); } if (n || flyM.count) { flyM.count = n; flyM.instanceMatrix.needsUpdate = flyM.instanceColor.needsUpdate = true; } }
+
+/* ---------- State ---------- */
+const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem("deepcut." + k)); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("deepcut." + k, JSON.stringify(v)); } catch (e) {} } };
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), money = (v) => { const a = Math.abs(v); return "$" + (a >= 1e9 ? (v / 1e9).toFixed(2) + "B" : a >= 1e6 ? (v / 1e6).toFixed(2) + "M" : a >= 1e5 ? (v / 1e3).toFixed(0) + "K" : Math.round(v).toLocaleString("en-US")); };
+let st = "menu", fast = 1, time = 0, msgT = 0, shake = 0, pick = -1, uiT = 0, saveT = 0, opts = [], optKey = "", dirtyT = 0, done = false, sheet = null, tMod = [], dMod = [], rMod = rigModel(), pileS = [0, 0, 0, 0, 0];
+const dirty = new Set(), later = [], setLater = (t, f) => later.push({ t, f });
+const say = (t, s = 2.6) => { $("msg").textContent = t; $("msg").classList.add("on"); msgT = s; };
+function bind(m) {
+  mine = m; blast.clear(); dirty.clear(); pick = -1; done = false; optKey = ""; sculpt(); drawRocks(); pileS = [0, 0, 0, 0, 0];
+  m.on = (k, a, b) => {
+    if (k === "blast") { mine.rub[a] = BLOCK; blast.set(a, -b * 0.16); drawHoles(); }
+    else if (k === "scoop") { dirty.add(a); snd.scoop(snd.near(cx(a), cz(a)) * 0.6); if (R01() < 0.7) FX.puff(cx(a), surfaceY(cx(a), cz(a)), cz(a), m.type[a * LV + m.depth[a]], 1, 0.8, 0.2); }
+    else if (k === "cleared") { dirty.add(a); optKey = ""; if (m.left === 0) setLater(12, finish); }
+    else if (k === "dump") { snd.tip(snd.near(a.bx, a.bz) * 0.7); setLater(0.9, () => FX.puff(a.bx + (a.type ? 0 : -1.3), 0.5, a.bz + (a.type ? 1.5 : 0), a.type, PHONE ? 3 : 5, 1, 0.4)); }
+    else if (k === "train") snd.horn(); else if (k === "sold") { if (a > 0) { snd.cash(); say(`Train sold for ${money(a)}`, 2); } } else if (k === "news") say(m.news, 2.6);
+  };
+}
+const save = () => { if (st === "play") store.set("mine", { ...mine.save(), at: Date.now() }); };
+function start(m, first) { bind(m); st = "play"; $("menu").hidden = $("over").hidden = true; $("hud").hidden = $("dock").hidden = false; view.snap = false; home(); card(); save(); if (first) say("Tap the marked blocks, or let Suggest choose", 5); }
+function cont() { const s = store.get("mine", null), m = Mine.load(s); if (!m) return start(new Mine(), true); start(m); const away = clamp((Date.now() - (+s.at || Date.now())) / 60000, 0, 120), got = Math.floor(away * clamp(+s.rate || 0, 0, 1e12) * 0.25); if (away > 2 && got > 0) { m.cash += got; m.earned += got; say(`${money(got)} earned while you were away`, 5); } }
+function menu() { save(); st = "menu"; closeSheet(); $("menu").hidden = false; $("hud").hidden = $("dock").hidden = $("over").hidden = true; const s = Mine.load(store.get("mine", null)); $("bPlay").textContent = s ? "Continue" : "Start digging"; $("bNew").hidden = !s; $("mP").textContent = s ? `Mine ${s.site}. ${money(s.cash)} in the bank, ${s.moved} of ${s.moved + s.left} blocks dug.` : "Blast, load, haul, crush, sell. Dig an open-pit mine from the topsoil down to the gold."; armed = false; $("bNew").textContent = "Start a new mine"; }
+let armed = false;
+function finish() { if (done || st !== "play") return; done = true; $("oP").textContent = `Every block is out. This mine earned ${money(mine.earned)} in ${Math.round(mine.time / 60)} minutes. The next one is dug from scratch, and its ore sells for ${mine.site * 60}% more than the first mine's.`; closeSheet(); $("over").hidden = false; $("dock").hidden = true; }
+
+/* ---------- The blast card ---------- */
+const oreText = (cells) => { const n = [0, 0, 0, 0, 0]; let q = 0; for (const i of cells) { const a = mine.top(i); mine.known[a] ? n[mine.type[a]]++ : q++; } return [4, 3, 2, 1, 0].filter((t) => n[t]).map((t) => `${n[t]} ${["waste", "coal", "iron", "copper", "gold"][t]}`).concat(q ? [`${q} unknown`] : []).join(", "); };
+const nam = (a) => (mine.known[a] ? ORE[mine.type[a]].n + (mine.type[a] ? (mine.grade[a] > 1.15 ? ", rich" : mine.grade[a] < 0.8 ? ", poor" : "") : "") : "Unknown");
+let cardKey = "";
+function card() {
+  if (st !== "play") return; const s = mine.shot, p = mine.plan; let T1 = "", T2 = "", bt = [], pr = -1; let back = 0; for (let i = 0; i < M * M; i++) if (mine.rub[i] > 0) back++;
+  if (pick >= 0 && !s?.cells.includes(pick) && mine.maxD[pick]) {
+    const a = mine.top(pick), k = mine.depth[pick], why = p.includes(pick) ? "" : mine.check(pick), c = mine.surveyCost(pick), under = []; for (let q = k + 1; q < mine.maxD[pick]; q++) under.push(mine.known[pick * LV + q] ? ["waste", "coal", "iron", "copper", "gold"][mine.type[pick * LV + q]] : "?");
+    T1 = k >= mine.maxD[pick] ? "Finished ground" : mine.rub[pick] > 0 ? `${nam(a)}: ${Math.round(mine.rub[pick])} t to load` : nam(a); T2 = [why, under.length ? "Below: " + under.join(", ") : ""].filter(Boolean).join(". "); if (c) bt.push(["test", `Test holes ${money(c)}`, "", mine.cash < c]);
+  }
+  if (s) { if (s.st === "drill") { T1 = T1 || `Drilling hole pattern ${Math.min(s.at + 1, s.cells.length)} of ${s.cells.length}`; T2 = T2 || oreText(s.cells); pr = (s.at + (s.holes[s.at] || 0)) / s.cells.length; } else if (s.st === "ready") { T1 = "Charges set"; T2 = oreText(s.cells); bt = [["fire", "Blast", "f"]]; } else { T1 = "Clearing the area"; T2 = "Trucks are moving out of the way"; } }
+  else if (p.length) { if (pick < 0 || p.includes(pick)) { T1 = `${p.length} of ${mine.shotN} blocks planned`; T2 = oreText(p); } bt.push(["clear", "Clear", ""], ["go", "Drill", "p"]); }
+  else { if (!T1) { T1 = back ? `Loading rubble, ${back} ${back === 1 ? "block" : "blocks"} left` : mine.left ? "Plan your next blast" : "Mine worked out"; T2 = back ? "You can drill the next blast already" : mine.left ? "Tap marked blocks to add them" : ""; } if (mine.left && opts.length) bt.push(["suggest", "Suggest", "p"]); if (!mine.left) bt.push(["next", "Next mine", "p"]); }
+  const key = JSON.stringify([T1, T2, bt]); if (key !== cardKey) { cardKey = key; $("cT").textContent = T1; $("cS").textContent = T2; $("cS").hidden = !T2; $("cB").replaceChildren(...bt.map(([id, t, c, d]) => { const b = document.createElement("button"); b.className = "b " + (c || ""); b.textContent = t; b.disabled = !!d; b.onclick = () => act(id); return b; })); } $("prog").hidden = pr < 0; if (pr >= 0) $("prog").firstElementChild.style.width = pr * 100 + "%";
+}
+function act(id) { snd.unlock(); if (id === "suggest") { mine.suggest(); pick = -1; snd.click(); } else if (id === "clear") { mine.plan = []; pick = -1; snd.click(); } else if (id === "go") { pick = -1; mine.go(); snd.click(); } else if (id === "fire") { pick = -1; mine.fire(); snd.siren(); } else if (id === "test") { mine.survey(pick) ? snd.buy() : snd.no(); } else if (id === "next") nextMine(); optKey = ""; card(); }
+function nextMine() { const m = new Mine(undefined, mine.site + 1); m.cash += 4000; start(m, false); say(`Mine ${m.site}: better prices, fresh ground`, 4); }
+/* ---------- Sheets ---------- */
+const upRows = {};
+{ const L = $("upL"); let g = ""; for (const k in UP) { const u = UP[k]; if (u.g !== g) { g = u.g; const h = document.createElement("h3"); h.textContent = g; L.append(h); } const r = document.createElement("div"); r.className = "row"; r.innerHTML = `<div><b></b><small></small></div><button class="b p"></button>`; r.querySelector("small").textContent = u.d; r.lastElementChild.onclick = () => { snd.unlock(); if (mine.buy(k)) { snd.buy(); sheetUi(); } else snd.no(); }; L.append(r); upRows[k] = r; } }
+const mkRows = []; for (let i = 1; i < 5; i++) { const r = document.createElement("div"); r.className = "row"; r.innerHTML = `<i class="dot"></i><div><b></b><small></small></div><canvas width="168" height="68"></canvas><button class="b"></button>`; r.firstElementChild.style.background = "#" + UICOL[i].toString(16); r.querySelector("b").textContent = ORE[i].n; r.lastElementChild.onclick = () => { mine.sell[i] = !mine.sell[i]; snd.unlock(); snd.click(); sheetUi(); }; $("mkL").append(r); mkRows[i] = r; }
+const USE = [["drill", "Drill"], ["dig", "Excavators"], ["haul", "Trucks"], ["crush", "Crusher"], ["train", "Train"]], useEl = USE.map(([k, n]) => { const a = document.createElement("span"), u = document.createElement("u"), c = document.createElement("span"); a.textContent = n; u.innerHTML = "<i></i>"; $("use").append(a, u, c); return [u, c]; });
+function sheetUi() {
+  if (sheet === "up") {
+    const U = mine.use, v = USE.map(([k]) => clamp(U[k], 0, 1)); let back = 0; for (let i = 0; i < M * M; i++) if (mine.rub[i] > 0) back++; const stock = mine.stock.reduce((a, b, i) => a + (mine.sell[i] ? b : 0), 0); let hot = -1, tip = "";
+    if (mine.time < 60) tip = "Bars fill in as the mine gets going."; else if (stock > mine.trainCap * 1.2) { hot = 4; tip = "Ore is piling up faster than the train takes it."; } else if (v[3] > 0.88) { hot = 3; tip = "The crusher never gets a break. It's holding you back."; } else if (!back && v[1] < 0.5) { hot = 0; tip = "Nothing left to load. Blast sooner, or blast bigger."; } else if (v[1] > 0.72) { hot = 1; tip = "Trucks are waiting on the excavators."; } else { hot = 2; tip = "Excavators are waiting for trucks. More, faster or bigger trucks help."; }
+    useEl.forEach(([u, c], i) => { u.firstElementChild.style.width = v[i] * 100 + "%"; u.className = i === hot ? "hot" : ""; c.textContent = Math.round(v[i] * 100) + "%"; }); $("hint").textContent = tip;
+    for (const k in UP) { const c = mine.cost(k), r = upRows[k], b = r.lastElementChild, n = mine.up[k], f = k === "trucks" || k === "diggers"; r.querySelector("b").textContent = UP[k].n + (k === "foreman" ? "" : f ? ` (${n} of ${UP[k].max})` : ` ${n}/${UP[k].max}`); b.textContent = c === Infinity ? (k === "foreman" ? "Hired" : "Max") : money(c); b.disabled = c > mine.cash; }
+  } else if (sheet === "mk") for (let i = 1; i < 5; i++) {
+    const r = mkRows[i], b = r.lastElementChild, m = mine.mul[i]; r.querySelector("small").textContent = `${money(mine.price(i))}/t, ${m > 1.12 ? "high" : m < 0.88 ? "low" : "normal"}. Stock ${Math.round(mine.stock[i]).toLocaleString("en-US")} of ${mine.cap.toLocaleString("en-US")} t`; b.textContent = mine.sell[i] ? "Selling" : "Holding"; b.className = "b" + (mine.sell[i] ? " p" : ""); b.setAttribute("aria-pressed", mine.sell[i]);
+    const c = r.querySelector("canvas"), g = c.getContext("2d"), h = mine.hist[i]; g.clearRect(0, 0, 168, 68); g.strokeStyle = "#ffffff30"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 34 + 0); g.lineTo(168, 34); g.stroke(); g.strokeStyle = "#" + UICOL[i].toString(16); g.lineWidth = 4; g.lineJoin = "round"; g.beginPath(); h.forEach((v, q) => { const X = 4 + (q / Math.max(1, h.length - 1)) * 160, Y2 = clamp(34 - (v - 1) * 38, 4, 64); q ? g.lineTo(X, Y2) : g.moveTo(X, Y2); }); g.stroke();
+  }
+}
+function openSheet(k) { sheet = sheet === k ? null : k; $("upS").hidden = sheet !== "up"; $("mkS").hidden = sheet !== "mk"; $("dock").hidden = !!sheet || st !== "play"; if (sheet) sheetUi(); } const closeSheet = () => { sheet = null; $("upS").hidden = $("mkS").hidden = true; $("dock").hidden = st !== "play"; };
+function hud() { $("hC").textContent = money(mine.cash); const r = mine.rate; $("hR").textContent = r > 0 ? `${money(r)} a minute` : `Mine ${mine.site}`; let n = 0; for (const k in UP) if (mine.cost(k) <= mine.cash) n++; $("nUp").hidden = !n; $("nUp").textContent = n; }
+
+/* ---------- Putting the simulation on stage ---------- */
+const tc = C(0);
+function pose(dt, sd) {
+  while (tMod.length < mine.trucks.length) tMod.push(truckModel()); while (dMod.length < mine.diggers.length) dMod.push(diggerModel()); tMod.forEach((m, i) => (m.g.visible = i < mine.trucks.length)); dMod.forEach((m, i) => (m.g.visible = i < mine.diggers.length));
+  const gy = (x, z) => (Math.abs(x) < 21 && z < 21 ? mine.ground(x, z) : 0);
+  mine.trucks.forEach((t, i) => {
+    const m = tMod[i], c = Math.cos(t.a), s = Math.sin(t.a), yf = gy(t.x + c * 0.7, t.z + s * 0.7), yb = gy(t.x - c * 0.65, t.z - s * 0.65), k = 1 - Math.exp(-sd * 9); m.y = m.y === undefined ? (yf + yb) / 2 : lerp(m.y, (yf + yb) / 2, k); m.p = lerp(m.p || 0, clamp(Math.atan2(yf - yb, 1.35), -0.25, 0.25), k); if (Math.abs(m.y - (yf + yb) / 2) > 1) m.y = (yf + yb) / 2;
+    const dx = t.x - (m.lx ?? t.x), dz = t.z - (m.lz ?? t.z), d = Math.hypot(dx, dz), mv = d > 1e-4 ? Math.sign(dx * c + dz * s) * d : 0; m.lx = t.x; m.lz = t.z; m.roll -= mv / 0.33; m.g.position.set(t.x, m.y + 0.04, t.z); m.g.rotation.set(0, -t.a, m.p, "YXZ"); for (const w of m.wh) w.rotation.z = m.roll; m.bed.rotation.z = sstep(0, 1, t.bed) * 0.86;
+    const f = t.st === "dump" ? (t.t > 0.8 ? clamp(1 - (t.t - 0.8) / 1.3, 0, 1) : 1) * (t.load > 0 ? 1 : 0) : t.load / mine.payload; m.f = lerp(m.f || 0, f, 1 - Math.exp(-sd * 8)); m.load.visible = m.f > 0.03; m.load.scale.set(0.72 * Math.min(1, 0.5 + m.f * 0.5), 0.10 + 0.42 * m.f, 0.54); m.load.position.x = 0.66 - (t.st === "dump" ? (1 - m.f) * 0.7 : 0); m.load.material.color.setRGB(...ROCKC[t.type].map((v) => v * 1.7));
+    if (d > 0.004 && t.v > 1.5 && R01() < sd * (PHONE ? 2.2 : 4.5)) FX.puff(t.x - c * 0.9, m.y + 0.1, t.z - s * 0.9, 0, 1, 0.55, 0.16, 0.4);
+  });
+  mine.diggers.forEach((d, i) => {
+    const m = dMod[i], y = gy(d.x, d.z), k = 1 - Math.exp(-sd * 10); m.y = m.y === undefined || Math.abs(m.y - y) > 1.6 ? y : lerp(m.y, y, k); m.g.position.set(d.x, m.y + 0.04, d.z); m.g.rotation.y = -d.a; let yaw = 0, X = 1.5, Yy = 0.9, cu = -0.3, full = 0;
+    if (d.st === "dig") { const p = clamp(d.t / mine.passT, 0, 1), low = -0.0 + (mine.depth[d.target] !== undefined && Math.abs(mine.ground(d.x, d.z) + mine.depth[d.target] * BH) < 0.3 ? -0.55 : 0.35), e = (a, b) => sstep(a, b, p); yaw = Math.PI * (1 - e(0.1, 0.36) + e(0.74, 0.97)); const dig = e(0.36, 0.72), out = Math.min(e(0.3, 0.4), 1 - e(0.72, 0.8)); X = lerp(1.75, lerp(2.35, 1.75, dig), out); Yy = lerp(1.75, lerp(low + 0.45, low + 0.75, dig), out); if (p < 0.16 || p > 0.9) X = lerp(X, 1.72, 1); cu = p < 0.16 ? lerp(0.4, -1.2, p / 0.12 > 1 ? 1 : p / 0.12) : p < 0.36 ? -1.2 + e(0.16, 0.36) * 0.9 : lerp(-0.3, 0.45, dig); full = p < 0.08 ? 1 : p > 0.58 ? 1 : 0; if (d.truck === null && p < 0.36) full = 0; }
+    m.p = m.p.map((v, q) => lerp(v, [X, Yy, cu][q], 1 - Math.exp(-sd * 14))); m.yaw = lerp(m.yaw || 0, yaw, 1 - Math.exp(-sd * 14)); m.up.rotation.y = -m.yaw; reach(m, m.p[0], m.p[1], m.p[2]); m.ore.visible = !!full; if (d.target >= 0) m.ore.material.color.setRGB(...ROCKC[mine.type[d.target * LV + mine.depth[d.target]] || 0].map((v) => v * 1.7));
+  });
+  { const r = mine.rig, y = gy(r.x, r.z); rMod.y = rMod.y === undefined || Math.abs(rMod.y - y) > 1.6 ? y : lerp(rMod.y, y, 1 - Math.exp(-sd * 8)); rMod.g.position.set(r.x, rMod.y + 0.04, r.z); rMod.g.rotation.y = -r.a; const dr = r.st === "drill"; let q = 0.35; if (dr) { const u = (r.t / mine.drillT) * 9, a = Math.floor(u) % 9; q = 0.35 - Math.sin((u % 1) * Math.PI) * 1.2; const tx = (a % 3) - 1, tz = ((a / 3) | 0) - 1; rMod.g.position.x += tx * 0.92 - 0.62 * Math.cos(r.a); rMod.g.position.z += tz * 0.92 - 0.62 * Math.sin(r.a); if (R01() < sd * 9) FX.puff(rMod.g.position.x + Math.cos(r.a) * 0.62, y + 0.1, rMod.g.position.z + Math.sin(r.a) * 0.62, mine.type[mine.shot.cells[mine.shot.at] * LV + mine.depth[mine.shot.cells[mine.shot.at]]] || 0, 1, 0.45, 0.3); } rMod.pipe.position.y = lerp(rMod.pipe.position.y, q, 1 - Math.exp(-sd * 20)); rMod.pipe.rotation.y += sd * (dr ? 11 : 0); }
+  for (let i = 1; i < 5; i++) { pileS[i] = lerp(pileS[i], mine.stock[i], 1 - Math.exp(-dt * 3)); const f = Math.cbrt(clamp(pileS[i] / 4500, 0, 1)), m = pileM[i]; m.visible = pileS[i] > 2; m.scale.set(0.4 + f * 2.35, 0.2 + f * 3.1, 0.4 + f * 2.35); }
+  { const f = Math.cbrt(clamp(mine.wasteT / 26000, 0, 1)); wasteM.visible = mine.wasteT > 5; wasteM.scale.set(0.8 + f * 4.6, 0.3 + f * 4.4, 0.9 + f * 7.5); wasteM.position.set(-27.4 - f * 3.9, -0.1, 13.2); }
+  /* train */
+  const t = mine.train, n = mine.wagons, x0 = 6.8 - 4.15; let x = 400; if (t.st === "in") { const u = clamp(t.t / 6, 0, 1); x = x0 + 95 * Math.pow(1 - u, 2.2); } else if (t.st === "load") x = x0 - clamp(t.n / mine.trainCap, 0, 1) * (n - 1) * WL; else if (t.st === "out") { const e = clamp(t.n / mine.trainCap, 0, 1); x = x0 - e * (n - 1) * WL - 130 * Math.pow(t.t / 7, 2); } trainX = t.st === "load" ? lerp(trainX, x, 1 - Math.exp(-dt * 3)) : t.st === "out" ? Math.min(trainX, x) : x; loco.visible = t.st !== "away"; loco.position.set(trainX, 0, RZ); const W = wagM[0]; W.count = loco.visible ? n : 0; let ln = 0;
+  if (loco.visible) { const each = mine.trainCap / n; let run = 0; const mixq = []; for (let i = 4; i > 0; i--) if (t.load[i] > 0) mixq.push([i, t.load[i]]); const tn = t.st === "in" ? 0 : t.n; for (let i = 0; i < n; i++) { const X = trainX + 4.15 + i * WL; _m.makeTranslation(X, 0, RZ); W.setMatrixAt(i, _m); const f = clamp((tn - i * each) / each, 0, 1); if (f > 0.02) { let acc = 0, ty = 1; for (const [k, v] of mixq) { ty = k; acc += v; if (acc >= (i + 0.5) * each) break; } _m.compose(_v.set(X, 0.72 + f * 0.55, RZ), _q.identity(), _w.set(1.28, 0.12 + f * 0.36, 0.52)); ldM.setMatrixAt(ln, _m); ldM.setColorAt(ln++, tc.setRGB(...ROCKC[ty].map((v) => v * 1.7))); } } W.instanceMatrix.needsUpdate = true; } ldM.count = ln; ldM.instanceMatrix.needsUpdate = ldM.instanceColor.needsUpdate = true;
+  /* survey tape */
+  const key = [mine.plan.join(), mine.shot ? mine.shot.st + mine.shot.cells.join() : "", mine.moved, pick].join("|"); if (key !== optKey && st === "play") { optKey = key; opts = mine.options(); let q = 0; const put = (im, k, i, h, c) => { _m.makeTranslation(cx(i), -mine.depth[i] * BH + h, cz(i)); im.setMatrixAt(k, _m); im.setColorAt(k, tc.set(c)); }; for (const i of opts) if (!mine.plan.includes(i)) put(tapeM, q++, i, 0.17, mine.known[mine.top(i)] ? UICOL[mine.type[mine.top(i)]] : 0xffffff); tapeM.count = q; q = 0; for (const i of mine.plan) put(planM, q++, i, 0.15, 0xff8a1f); if (mine.shot) for (const i of mine.shot.cells) if (q < 12) put(planM, q++, i, 0.15, 0xe2401c); planM.count = q; for (const m of [tapeM, planM]) { m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; } pickM.visible = pick >= 0 && !!mine.maxD[pick]; if (pickM.visible) pickM.position.set(cx(pick), -mine.depth[pick] * BH + 0.2, cz(pick)); }
+  tapeM.visible = planM.visible = st === "play"; planM.material.opacity = 0.38 + Math.sin(time * 4) * 0.1; drawHoles();
+}
+let trainX = 400;
+
+/* ---------- Camera ---------- */
+const view = { x: 0, z: 3, d: 60, a: 0, e: 0.86, snap: true, follow: null }, now = { p: V3(0, 40, 50), t: V3(0, 0, 0), d: 60, a: 0, e: 0.86 }, portrait = () => innerWidth < innerHeight;
+function home() { const p = portrait(); view.follow = null; view.a = p ? -0.10 : -0.16; view.e = p ? 0.84 : 0.70; view.x = p ? -9.5 : -3; view.z = p ? 10 : 9; view.d = p ? 62 : 58; }
+function moveCam(dt) {
+  if (st === "menu") { const p = portrait(); view.follow = null; view.a = -0.45 + Math.sin(time * 0.05) * 0.25; view.e = 0.36; view.x = p ? -7 : -14; view.z = p ? 17 : 14; view.d = p ? 44 : 34; } if (view.follow) { view.x = view.follow.x; view.z = view.follow.z; }
+  const k = view.snap ? 1 : 1 - Math.exp(-dt * (view.follow ? 6 : 9)); for (const q of ["d", "a", "e"]) now[q] += (view[q] - now[q]) * k; _v.set(view.x, st === "menu" ? -3 : Math.min(0, surfaceY(clamp(view.x, -30, 30), clamp(view.z, -30, 30))) * 0.7, view.z); now.t.lerp(_v, k); view.snap = false; now.p.set(now.t.x + Math.sin(now.a) * Math.cos(now.e) * now.d, now.t.y + Math.sin(now.e) * now.d, now.t.z + Math.cos(now.a) * Math.cos(now.e) * now.d); const g = surfaceY(now.p.x, now.p.z) + 1.2; if (now.p.y < g) now.p.y = g; cam.position.copy(now.p); shake *= Math.exp(-dt * 2.6); if (shake > 0.003 && !calm.matches) { const s = shake * now.d * 0.006; cam.position.x += Math.sin(time * 61) * s; cam.position.y += Math.sin(time * 47 + 1) * s; }
+  const off = st === "menu" ? 0 : portrait() ? 0.085 : 0.03; _w.copy(now.t); _w.y -= off * now.d; cam.lookAt(_w); const r = clamp(now.d * 0.62, 12, 46), S = sun.shadow.camera, sn = r / 64; sun.target.position.set(Math.round(now.t.x / sn) * sn, 0, Math.round(now.t.z / sn) * sn); sun.position.copy(SUN).multiplyScalar(90).add(sun.target.position); if (Math.abs(S.right - r) > r * 0.04) { S.left = S.bottom = -r; S.right = S.top = r; S.near = 20; S.far = 170; S.updateProjectionMatrix(); sun.shadow.normalBias = 0.02 + r * 0.0016; }
+}
+let quality = Math.min(devicePixelRatio || 1, 2); const fullQ = quality;
+function resize() { renderer.setPixelRatio(quality); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = portrait() ? 44 : 34; cam.updateProjectionMatrix(); }
+addEventListener("resize", () => { resize(); if (st === "play") home(); view.snap = true; });
+
+/* ---------- Input ---------- */
+const ptr = new Map(), ray = new THREE.Raycaster(), P2 = new THREE.Vector2(); let press = null, two = null;
+function hit(x, y, flat) { ray.setFromCamera(P2.set((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), cam); const o = ray.ray.origin, d = ray.ray.direction; if (d.y > -0.02) return null; if (flat !== undefined) { const t = (flat - o.y) / d.y; return [o.x + d.x * t, o.z + d.z * t]; } for (let t = Math.max(0, (0.6 - o.y) / d.y), n = 0; n < 900; n++, t += 0.12) { const X = o.x + d.x * t, Z = o.z + d.z * t; if (o.y + d.y * t <= surfaceY(X, Z)) return [X, Z]; } return null; }
+function tap(x, y) { let b = null, bd = 24; for (const [l, y0] of [[mine.trucks, 0.7], [mine.diggers, 0.7]]) for (const o of l) { _v.set(o.x, mine.ground(o.x, o.z) + y0, o.z).project(cam); const d = Math.hypot(((_v.x + 1) / 2) * innerWidth - x, ((1 - _v.y) / 2) * innerHeight - y); if (d < bd) { bd = d; b = o; } } const h = hit(x, y), i = h ? mine.cellAt(h[0], h[1]) : -1; if (b && !(i >= 0 && opts.includes(i))) { view.follow = b; view.d = Math.min(view.d, 20); view.e = Math.min(view.e, 0.55); say("Following. Drag to stop", 1.8); snd.click(); return; } if (i < 0 || !mine.maxD[i]) { pick = -1; card(); return; } if (mine.shot && mine.shot.cells.includes(i)) return; const was = mine.plan.includes(i), w = mine.toggle(i); pick = w || !was ? i : -1; if (w && /holds/.test(w)) say(w, 1.8); w ? snd.no() : snd.click(); card(); }
+canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); snd.unlock(); try { canvas.setPointerCapture(e.pointerId); } catch (_) {} ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (ptr.size === 1) press = { x: e.clientX, y: e.clientY, m: 0, rot: e.button === 2 || e.shiftKey }; else { press = null; two = null; } });
+canvas.addEventListener("pointermove", (e) => {
+  const q = ptr.get(e.pointerId); if (!q || st !== "play") return; const ox = q.x, oy = q.y; q.x = e.clientX; q.y = e.clientY;
+  if (ptr.size >= 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y), an = Math.atan2(b.y - a.y, b.x - a.x), my = (a.y + b.y) / 2; if (two) { view.d = clamp((view.d * two.d) / Math.max(20, d), 9, 125); let da = an - two.an; da = Math.atan2(Math.sin(da), Math.cos(da)); view.a += da; view.e = clamp(view.e + (my - two.my) * 0.004, 0.28, 1.4); } two = { d, an, my }; return; }
+  if (!press) return; press.m += Math.abs(q.x - ox) + Math.abs(q.y - oy); if (press.m < 8) return; if (press.rot) { view.a -= (q.x - ox) * 0.006; view.e = clamp(view.e + (q.y - oy) * 0.005, 0.28, 1.4); return; } if (view.follow) { view.follow = null; } const y = now.t.y, A = hit(ox, oy, y), B2 = hit(q.x, q.y, y); if (A && B2) { view.x = clamp(view.x + clamp(A[0] - B2[0], -6, 6), -34, 34); view.z = clamp(view.z + clamp(A[1] - B2[1], -6, 6), -26, 38); now.t.x = lerp(now.t.x, view.x, 0.6); now.t.z = lerp(now.t.z, view.z, 0.6); }
+});
+const up = (e) => { if (!ptr.delete(e.pointerId)) return; two = null; if (press && e.type === "pointerup" && press.m < 10 && !press.rot && st === "play" && $("over").hidden) sheet ? closeSheet() : tap(press.x, press.y); press = null; }; canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up); canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (st === "play") view.d = clamp(view.d * Math.exp(clamp(e.deltaY, -120, 120) * 0.0016), 9, 125); }, { passive: false }); addEventListener("touchmove", (e) => { if (e.cancelable && e.target === canvas) e.preventDefault(); }, { passive: false });
+const keys = {}; addEventListener("keydown", (e) => { if (e.target.tagName === "BUTTON" && (e.key === " " || e.key === "Enter")) return; const k = e.key.toLowerCase(); keys[k] = true; if (e.repeat || st !== "play") return; if (k === " ") { e.preventDefault(); if (mine.shot && mine.shot.st === "ready") act("fire"); else if (mine.plan.length) act("go"); else act("suggest"); } if (k === "u") openSheet("up"); if (k === "m") openSheet("mk"); if (k === "escape") sheet ? closeSheet() : menu(); }); addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false)); addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+const soundUi = () => { for (const p of document.querySelectorAll("#bSnd .on")) p.style.display = snd.on ? "" : "none"; for (const p of document.querySelectorAll("#bSnd .off")) p.style.display = snd.on ? "none" : ""; }, click = (id, f) => $(id).addEventListener("click", () => { snd.unlock(); $(id).blur(); f(); });
+click("bPlay", cont); click("bNew", () => { if (!armed) { armed = true; $("bNew").textContent = "Tap again to replace your saved mine"; return; } start(new Mine(), true); }); click("bMenu", menu); click("bUp", () => openSheet("up")); click("bMk", () => openSheet("mk")); click("bNext", nextMine); click("bStay", () => { $("over").hidden = true; $("dock").hidden = false; cardKey = ""; card(); }); click("bFast", () => { fast = fast === 1 ? 2 : fast === 2 ? 4 : 1; $("bFast").textContent = fast + "×"; }); click("bSnd", () => { snd.on = !snd.on; store.set("snd", snd.on); snd.mute(); soundUi(); }); for (const b of document.querySelectorAll("[data-x]")) b.addEventListener("click", closeSheet);
+if (store.get("snd", true) === false) snd.on = false; soundUi();
+
+/* ---------- Loop ---------- */
+let simT = 0;
+function tick(raw) {
+  const dt = clamp(raw, 0, 0.05); time += dt; const f = st === "menu" ? 1 : fast; if ($("over").hidden) { simT += dt * f; let n = 0; while (simT > 1 / 30 && n++ < 10) { simT -= 1 / 30; mine.step(1 / 30); } } if (st === "menu" && !mine.shot && mine.demo) { let b = 0; for (let i = 0; i < M * M; i++) if (mine.rub[i] > 0) b++; if (b < 2 && mine.suggest()) mine.go(); } if (st === "menu" && mine.demo && mine.shot && mine.shot.st === "ready") mine.fire();
+  for (let i = later.length - 1; i >= 0; i--) if ((later[i].t -= dt) <= 0) { const l = later.splice(i, 1)[0]; l.f(); } if (msgT > 0 && (msgT -= dt) <= 0) $("msg").classList.remove("on");
+  /* ground that is moving */
+  for (const [i, t] of blast) { const n = t + dt; blast.set(i, n); if (t < 0 && n >= 0) { FX.shot(i); snd.boom(snd.near(cx(i), cz(i)) * 0.8); shake = Math.min(1.2, shake + 0.55); } if (n > 0 && n < 1.4) sculpt(cx(i) - 2.3, cz(i) - 2.3, cx(i) + 2.3, cz(i) + 2.3); if (t < 0.7 && n >= 0.7) drawRocks(); if (n > 1.4) { blast.delete(i); dirty.add(i); } }
+  if ((dirtyT -= dt) <= 0 && dirty.size) { dirtyT = 0.25; for (const i of dirty) sculpt(cx(i) - 2.4, cz(i) - 2.4, cx(i) + 2.4, cz(i) + 2.4); dirty.clear(); drawRocks(); }
+  if ((wearT -= dt) <= 0) { wearT = 0.7; wearN = (wearN + 1) % 14; const z = (wearN - 7) * CS; sculpt(-21, z, 21, z + CS); }
+  const mv = 26 * dt * (now.d / 50), kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), kz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0); if ((kx || kz) && st === "play") { view.follow = null; view.x = clamp(view.x + (kx * Math.cos(view.a) + kz * Math.sin(view.a)) * mv, -34, 34); view.z = clamp(view.z + (kz * Math.cos(view.a) - kx * Math.sin(view.a)) * mv, -26, 38); } if (st === "play") { if (keys.q) view.a -= dt * 1.3; if (keys.e) view.a += dt * 1.3; }
+  pose(dt, dt * f); stepFly(dt); stepParts(dt); moveCam(dt); drawParts();
+  if (R01() < dt * 0.8) emit({ x: rr(-35, 35), y: rr(0.5, 3), z: rr(-30, 30), life: rr(7, 12), s0: 3, s1: 6, a: 0.05, r: 0.78, gg: 0.64, b: 0.48, fin: 3, wind: 0.6, drag: 0.1 }); if (mine.use.crush > 0.3 && R01() < dt * 3) FX.puff(-7, 2, 28.4, mine.hopper[0] ? mine.hopper[0][0] : 0, 1, 0.9, 0.2);
+  if (st === "play") { if ((uiT -= dt) <= 0) { uiT = 0.25; hud(); if (sheet) sheetUi(); else card(); snd.engines(snd.on ? clamp(0.9 / now.d, 0.01, 0.07) : 0); } if ((saveT -= dt) <= 0) { saveT = 8; save(); } }
+}
+let wearT = 5, wearN = 0, last = 0, slow = 0, frames = 0, adapt = true, base = 0;
+function frame(t) {
+  if (!dbg.paused) requestAnimationFrame(frame); const raw = (t - last) / 1000; last = t;
+  if (raw > 0 && raw < 0.2 && adapt) { slow += raw; if (++frames === 90) { const a = slow / frames; slow = frames = 0; if (a > 0.0215 && quality > 0.8) { if (base && quality <= fullQ - 0.5 && a > base * 0.93) { quality = fullQ; adapt = false; } else { base = base || a; quality = Math.max(0.8, quality - 0.25); } resize(); } } }
+  tick(raw); renderer.render(scene, cam);
+}
+document.addEventListener("visibilitychange", () => { last = performance.now(); slow = frames = 0; if (document.hidden) save(); }); addEventListener("pagehide", save);
+const dbg = { paused: false, tick, frame, render: () => renderer.render(scene, cam), renderer, scene, cam, view, now, store, snd, Mine, UP, act, tap, hit, card, start, bind, menu, openSheet, home, sculpt, get mine() { return mine; }, get st() { return st; }, get opts() { return opts; }, get time() { return time; }, get pick() { return pick; }, get fast() { return fast; }, set fast(v) { fast = v; }, THREE };
+await breathe();
+/* the menu shows a mine that has been working for a while */
+{ const m = new Mine(4242); for (let g = 0; g < 26; g++) { m.up.shot = 4; m.suggest(); for (const i of m.plan) { m.depth[i]++; m.known[Math.min(m.top(i), M * M * LV - 1)] = 1; } m.plan = []; } m.up.shot = 1; m.up.trucks = 5; m.up.diggers = 2; m.up.crusher = 3; m.up.train = 3; m.up.engine = 1; m.demo = true; m.stock = [0, 300, 700, 260, 90]; m.wasteT = 5000; for (let i = 0; i < M * M; i++) m.wear[i] = m.depth[i] || !m.maxD[i] ? 0.5 : 0; m.fleet(); for (let i = 0; i < 1400; i++) { m.step(1 / 20); if (!m.shot && !m.plan.length && m.rub.every((v) => !v) && m.suggest()) m.go(); if (m.shot && m.shot.st === "ready") m.fire(); } bind(m); }
+menu(); resize(); view.snap = true; tick(0.02); view.snap = true; tick(0.02); renderer.compile(scene, cam); renderer.render(scene, cam); window.__q = dbg; // small handle for testing from the console
+$("bPlay").disabled = false; last = performance.now(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

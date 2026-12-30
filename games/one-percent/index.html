@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>One Percent</title>
+<meta name="claude:search" content="One Percent is a tap puzzle game about chain reactions, made to use very little battery. The player taps lights on a black six by six board; a full light bursts, charges its neighbors and earns power back, while every tap costs power. Endless and daily boards, goals and unlockable colors. Similar to Chain Reaction and sandpile puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<style>
+:root{color-scheme:dark;--c:#3ddc6f;--m:#8f9691;--d:#1d211e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:#eef2ef;font:600 16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#app{height:100%;max-width:520px;margin:auto;padding:10px 16px 14px;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.top div{font-size:14px;color:var(--m)}.top b{display:block;font-size:24px;line-height:1.15;color:#eef2ef;font-variant-numeric:tabular-nums}
+.top button{width:44px;margin:-4px -8px 0 0;display:grid;place-items:center}
+.pw{display:flex;align-items:center;gap:14px;margin:12px 0 4px}
+#pc{font-size:50px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;width:2.55em;letter-spacing:-.02em}#pc small{font-size:.5em}
+.bat{flex:1;height:34px;border:2px solid #4a514c;border-radius:9px;padding:3px;position:relative}.bat:after{content:"";position:absolute;right:-7px;top:9px;width:4px;height:12px;border-radius:0 3px 3px 0;background:#4a514c}
+#fl{height:100%;width:100%;background:var(--c);border-radius:4px;position:relative;overflow:hidden;min-width:2px}#ct{position:absolute;right:0;top:0;bottom:0;background:#000;opacity:.5}
+#cs{font-size:14px;color:var(--m);text-align:right}
+#bx{flex:1;display:grid;place-items:center;min-height:0;position:relative}
+canvas{display:block;touch-action:none;border-radius:12px}
+#rd{height:64px;text-align:center;display:grid;place-items:center;color:var(--m);font-size:16px;line-height:1.3}
+#rd b{color:var(--c);font-weight:800;font-variant-numeric:tabular-nums}
+#pn{position:fixed;inset:0;background:#000;overflow:auto;-webkit-overflow-scrolling:touch}#pn[hidden]{display:none}
+#pn>div{min-height:100%;max-width:460px;margin:auto;padding:28px 20px;display:flex;flex-direction:column;justify-content:center}
+h1{font-size:44px;line-height:1.05;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+#pn p{margin:0 0 14px;color:#b4bcb6;font-weight:500}
+.big{font-size:64px;line-height:1;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums;margin:4px 0 12px;letter-spacing:-.02em}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px;color:var(--m);font-size:14px}.st b{display:block;color:#eef2ef;font-size:22px;font-variant-numeric:tabular-nums}
+.b{display:block;width:100%;min-height:54px;border:2px solid #3a403c;border-radius:14px;margin-top:10px;font-size:18px;font-weight:700}.b.p{background:var(--c);border-color:var(--c);color:#000}
+.go{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--d);color:var(--m);font-size:15px;font-weight:500}.go.ok{color:#eef2ef}.go i{flex:none;width:18px;height:18px;margin-top:2px;border:2px solid #4a514c;border-radius:50%}.go.ok i{background:var(--c);border-color:var(--c)}
+.pl{display:flex;gap:10px;margin:4px 0 14px}.pl button{flex:1;border:2px solid #3a403c;border-radius:12px;display:grid;place-items:center;font-size:13px;color:var(--m)}.pl button[aria-pressed=true]{border-color:#eef2ef}.pl i{width:20px;height:20px;border-radius:50%}
+h2{font-size:18px;margin:14px 0 6px}
+@media(max-height:620px){#pc{font-size:38px}.pw{margin:4px 0 2px}.bat{height:28px}.bat:after{top:6px}#rd{height:48px;font-size:15px}}
+@media(max-height:460px) and (orientation:landscape){#app{max-width:860px;display:grid;grid-template:auto auto 1fr/minmax(0,1fr) auto;column-gap:28px}#bx{grid-area:1/2/4/3;width:calc(100vh - 24px)}#rd{height:auto}}
+</style></head><body>
+<div id="app">
+<div class="top"><div><span id="md">Score</span><b id="sc">0</b></div><div><span id="bl">Best</span><b id="bs">0</b></div><button id="mn" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 22 22" stroke="#8f9691" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h16M3 11h16M3 16h16"/></svg></button></div>
+<div class="pw"><div id="pc">100<small>%</small></div><div style="flex:1"><div class="bat"><div id="fl"><div id="ct"></div></div></div><div id="cs">Next tap costs 4%</div></div></div>
+<div id="bx"><canvas id="cv" tabindex="0" role="application" aria-label="Board of 36 lights. Arrow keys to move, Enter to tap."></canvas></div>
+<div id="rd" aria-live="polite"></div>
+</div>
+<div id="pn" hidden><div id="pi"></div></div>
+<script>
+// Older browsers have no roundRect. Plain squares work the same there.
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = CanvasRenderingContext2D.prototype.rect;
+{
+/* ---------- rules: no drawing in here, so they can be tested on their own ---------- */
+const N = 6, CAP = 4, BOLT = 9;
+const rnd = (S) => { S.r = (S.r + 0x6D2B79F5) | 0; let t = Math.imul(S.r ^ (S.r >>> 15), 1 | S.r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const fresh = (S) => { const x = rnd(S); return x < P.a ? 1 : x < P.a + P.b ? 2 : 3; };
+const P = { a: 0.65, b: 0.28, c0: 4, per: 6, gain: 1, free: 1, boltAt: 15 };
+const cost = (S) => P.c0 + Math.floor(S.taps / P.per);
+const newGame = (seed) => { const S = { r: seed | 0, g: [], e: 100, pops: 0, score: 0, best: 0, taps: 0, over: false }; for (let i = 0; i < N * N; i++) S.g.push(fresh(S)); /* always something to set off on the first tap */ const x = 1 + Math.floor(rnd(S) * (N - 2)), y = 1 + Math.floor(rnd(S) * (N - 2)), i = y * N + x; for (const j of [i, i + 1, rnd(S) < 0.5 ? i + N : i - N]) S.g[j] = 3; return S; };
+const near = Array.from({ length: N * N }, (_, i) => { const x = i % N, y = (i / N) | 0, o = []; if (x) o.push(i - 1); if (x < N - 1) o.push(i + 1); if (y) o.push(i - N); if (y < N - 1) o.push(i + N); return o; });
+const cross = Array.from({ length: N * N }, (_, i) => { const x = i % N, y = (i / N) | 0, o = []; for (let k = 0; k < N; k++) { if (k !== x) o.push(y * N + k); if (k !== y) o.push(k * N + x); } return o; });
+/* one wave: everything full goes off together. A bolt goes off at the first touch and reaches its whole row and column */
+const full = (v) => v >= CAP && v !== BOLT;
+function wave(g) { const hot = []; for (let i = 0; i < g.length; i++) if (full(g[i])) hot.push([i, g[i] > BOLT]); for (const [i, b] of hot) g[i] = b ? 0 : g[i] - CAP; for (const [i, b] of hot) for (const j of b ? cross[i] : near[i]) g[j]++; return hot; }
+/* plays a tap to the end and returns every wave, for the screen to replay */
+function tap(S, i) { const waves = [], g = S.g; const c = cost(S); S.taps++; S.e -= c; g[i]++; let n = 0; const mid = [g.slice()]; for (let k = 0; k < 400; k++) { const h = wave(g); if (!h.length) break; n += h.length; waves.push(h); mid.push(g.slice()); }
+  const fill = []; let bolt = -1; for (let j = 0; j < g.length; j++) if (g[j] === 0) { g[j] = fresh(S); fill.push(j); } if (n >= P.boltAt) { bolt = i; g[i] = BOLT; }
+  const pts = n * (n + 1) / 2, gain = Math.max(0, n - P.free) * P.gain; S.pops += n; S.score += pts; S.best = Math.max(S.best, n); S.e = Math.min(100, S.e + gain); if (S.e < 0.5) { S.e = 0; S.over = true; } return { waves, mid, n, pts, gain, cost: c, fill, bolt }; }
+
+const $ = (i) => document.getElementById(i), cv = $("cv"), cx = cv.getContext("2d");
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("onepercent." + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("onepercent." + k, JSON.stringify(v)); } catch {} } };
+/* colours lean on red and green light. Blue costs an OLED screen the most, so there isn't much of it */
+const PAL = [["Leaf", "#3ddc6f", "#1f8a45", "#0f4a25", "#ffe14d", 0], ["Ember", "#ff7a3c", "#a8431c", "#58220d", "#ffe08a", 2], ["Citrus", "#e4e13a", "#8c8a1e", "#46450e", "#ff8a4a", 4], ["Cherry", "#ff5468", "#a22a3a", "#54131c", "#ffd257", 6], ["Mint", "#7df0c0", "#358a69", "#184534", "#ffb052", 8]];
+const GOALS = [["c10", "Set off a chain of 10"], ["c25", "Set off a chain of 25"], ["c50", "Set off a chain of 50"], ["c75", "Set off a chain of 75"], ["two", "Two chains of 20 in a row"], ["low", "Come back to 40% from under 5%"], ["bolt", "Have two bolts on the board at once"], ["s5", "Score 5,000 in one game"], ["s20", "Score 20,000 in one game"], ["s50", "Score 50,000 in one game"], ["t100", "Last 100 taps"], ["day", "Play a daily board to the end"]];
+const day = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }, fmt = (n) => Math.round(n).toLocaleString("en-US");
+let S, mode = "free", tapsEver = store.get("ever", 0), done = store.get("goals", {}), pal = PAL[store.get("pal", 0)] ?? PAL[0], snd = store.get("snd", true), last = 0, anim = null, queued = -1, size = 0, cell = 0, dpr = 1, show = null, cur = -1, raf = 0, newG = [];
+const still = matchMedia("(prefers-reduced-motion:reduce)");
+const valid = (s) => s && Array.isArray(s.g) && s.g.length === N * N && s.g.every((v) => (v >= 1 && v <= 3) || v === BOLT) && ["r", "e", "pops", "score", "best", "taps"].every((k) => Number.isFinite(s[k])) && !s.over && s.e > 0;
+const bestKey = () => (mode === "day" ? "best" + day() : "best");
+
+/* ---------- drawing: only ever called when something changed ---------- */
+function light(x, y, v, k = 1) { if (v <= 0) return; const u = cell * k; if (v === BOLT) { cx.fillStyle = pal[4]; cx.beginPath(); const a = u * 0.36, b = u * 0.11; for (let i = 0; i < 8; i++) { const r = i % 2 ? b * 1.25 : a, t = i * Math.PI / 4; cx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); } cx.closePath(); cx.fill(); return; } const n = Math.min(3, v), r = u * [0, 0.1, 0.2, 0.33][n]; cx.fillStyle = pal[[0, 3, 2, 1][n]]; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); if (n === 3) { cx.fillStyle = "#000"; cx.beginPath(); cx.arc(x, y, u * 0.12, 0, 7); cx.fill(); } }
+const X = (i) => (i % N + 0.75) * cell, Y = (i) => (((i / N) | 0) + 0.75) * cell;
+function draw(g, f) { cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = "#000"; cx.fillRect(0, 0, size, size); cx.strokeStyle = "#1a1e1b"; cx.lineWidth = 1.5; cx.beginPath(); for (let i = 0; i < N * N; i++) cx.roundRect(X(i) - cell * 0.45, Y(i) - cell * 0.45, cell * 0.9, cell * 0.9, cell * 0.2); cx.stroke();
+  for (let i = 0; i < N * N; i++) light(X(i), Y(i), g[i], f?.k?.[i] ?? 1);
+  if (cur >= 0 && !f) { cx.strokeStyle = "#eef2ef"; cx.lineWidth = 2; cx.beginPath(); cx.roundRect(X(cur) - cell * 0.45, Y(cur) - cell * 0.45, cell * 0.9, cell * 0.9, cell * 0.2); cx.stroke(); }
+  if (!f) return; for (const r of f.rings) { cx.globalAlpha = 1 - r.p; cx.strokeStyle = r.b ? pal[4] : pal[1]; cx.lineWidth = cell * 0.13 * (1 - r.p) + 0.5; cx.beginPath(); cx.arc(r.x, r.y, cell * (0.3 + 0.62 * (1 - (1 - r.p) ** 2)), 0, 7); cx.stroke(); } cx.globalAlpha = 1; cx.fillStyle = "#fff"; for (const s of f.sp) { cx.beginPath(); cx.arc(s[0], s[1], cell * 0.065, 0, 7); cx.fill(); } }
+function fit() { const b = $("bx").getBoundingClientRect(); size = Math.floor(Math.min(b.width, b.height)); if (size < 40) return; cell = size / (N + 0.5); dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = size * dpr; cv.style.width = cv.style.height = size + "px"; if (!anim && S) draw(S.g); }
+
+/* ---------- sound: the audio chip is let go again a second after the last note ---------- */
+let ac = null, off = 0; const SC = [0, 2, 4, 7, 9];
+const wake = () => { if (!snd) return; try { ac ??= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch {} };
+const rest = () => { clearTimeout(off); off = setTimeout(() => { off = 0; ac?.suspend?.(); }, 1200); };
+function note(st, v = 0.16, len = 0.16, type = "triangle") { if (!snd || !ac || ac.state !== "running") return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.value = 220 * 2 ** (st / 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0008, t + len); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02); }
+const step = (k) => SC[k % 5] + 12 * Math.min(3, (k / 5) | 0);
+
+/* ---------- numbers ---------- */
+function hud(e = S.e, score = S.score, b = store.get(bestKey(), 0)) { const c = cost(S), low = e <= c * 2; $("pc").firstChild.nodeValue = e > 0 ? Math.max(1, Math.round(e)) : 0; $("pc").style.color = low ? "#ff6a50" : ""; $("fl").style.width = Math.max(0, e) + "%"; $("fl").style.background = low ? "#ff6a50" : ""; $("ct").style.width = Math.min(100, c / Math.max(e, 0.1) * 100) + "%"; $("cs").textContent = c >= e ? `Next tap costs ${c}%. Make it count` : `Next tap costs ${c}%`; $("sc").textContent = fmt(score); $("bs").textContent = fmt(Math.max(b, score)); $("md").textContent = mode === "day" ? "Today's board" : "Score"; }
+const say = (h) => { $("rd").innerHTML = h; };
+const tip = () => { if (tapsEver < 1) say("Tap a big light. At four it bursts and charges the ones beside it."); else if (tapsEver < 5) say("Bursts next to other big lights set off chains, and chains earn power back."); else if (tapsEver < 9) say("Every tap costs power. Small taps now can build a huge chain later."); else if (S.g.includes(BOLT) && !store.get("bt", 0)) { store.set("bt", 1); say("That's a bolt. Any touch sets it off, along its whole row and column."); } };
+
+/* ---------- a turn ---------- */
+const goal = (k) => { if (done[k]) return; done[k] = 1; newG.push(k); store.set("goals", done); };
+function play(i) { if (!$("pn").hidden || S.over) return; if (anim) { queued = i; return; } const b0 = store.get(bestKey(), 0), from = S.e, sc0 = S.score, before = S.g.slice(), r = tap(S, i); tapsEver++; store.set("ever", tapsEver);
+  if (r.n >= 10) goal("c10"); if (r.n >= 25) goal("c25"); if (r.n >= 50) goal("c50"); if (r.n >= 75) goal("c75"); if (r.n >= 20 && last >= 20) goal("two"); last = r.n; if (from - r.cost < 5 && S.e >= 40) goal("low"); if (S.g.filter((v) => v === BOLT).length > 1) goal("bolt"); if (S.score >= 5000) goal("s5"); if (S.score >= 20000) goal("s20"); if (S.score >= 50000) goal("s50"); if (S.taps >= 100) goal("t100"); if (S.over && mode === "day") goal("day");
+  if (S.score > store.get(bestKey(), 0)) store.set(bestKey(), S.score); if (r.n > store.get("chain", 0)) store.set("chain", r.n); save();
+  const calm = still.matches, dur = r.waves.map((_, k) => calm ? 60 : Math.max(58, 135 - k * 7)), at = []; let t = calm ? 0 : 70; for (const d of dur) { at.push(t); t += d; } anim = { i, r, b0, from, sc0, before, at, dur, end: t, tot: t + (r.fill.length || r.bolt >= 0 ? 170 : calm ? 0 : 60), t0: performance.now(), k: -1, n: 0, calm, rings: [] }; if (!r.n) note(-5 + before[i] * 3, 0.1, 0.09); else say(""); clearTimeout(off); if (!raf) raf = requestAnimationFrame(loop); }
+let prev = 0;
+function loop(now) { raf = 0; const A = anim; if (!A) return; if (now - prev < 15) { raf = requestAnimationFrame(loop); return; } prev = now; const t = now - A.t0, r = A.r, f = { k: {}, rings: [], sp: [] };
+  while (A.k + 1 < r.waves.length && t >= A.at[A.k + 1]) { A.k++; const w = r.waves[A.k]; for (const [i, b] of w) { A.n++; if (!A.calm) A.rings.push([i, b, A.at[A.k]]); } note(step(A.k), Math.min(0.24, 0.12 + w.length * 0.012), 0.2); if (w.length > 2) note(step(A.k) + 7, 0.07, 0.24, "sine"); if (w.some((q) => q[1])) note(-12, 0.22, 0.4, "sine"); const n = A.n; say(`<span style="font-size:${Math.min(46, 20 + n * 0.7)}px;line-height:1"><b>${n}</b></span>`); hud(Math.min(100, A.from - r.cost + Math.max(0, n - P.free) * P.gain), A.sc0 + n * (n + 1) / 2, A.b0); }
+  let g; if (A.k < 0) { g = r.mid[0]; if (t < 70) f.k[A.i] = 0.8 + 0.2 * t / 70; } else { const p = Math.min(1, (t - A.at[A.k]) / A.dur[A.k]); if (t >= A.end) g = r.mid[r.mid.length - 1]; else { g = r.mid[A.k].slice(); for (const [i] of r.waves[A.k]) g[i] = 0; if (!A.calm) for (const [i, b] of r.waves[A.k]) for (const j of b ? cross[i] : near[i]) f.sp.push([X(i) + (X(j) - X(i)) * p, Y(i) + (Y(j) - Y(i)) * p]); } }
+  if (t >= A.end) { const p = Math.min(1, (t - A.end) / 170); g = S.g; for (const j of r.fill) f.k[j] = p; if (r.bolt >= 0) f.k[r.bolt] = p * (1 + 0.5 * Math.sin(p * Math.PI)); }
+  A.rings = A.rings.filter((q) => t - q[2] < 300); for (const q of A.rings) f.rings.push({ x: X(q[0]), y: Y(q[0]), b: q[1], p: Math.max(0, (t - q[2]) / 300) });
+  if (t < A.tot || A.rings.length) { draw(g, f); raf = requestAnimationFrame(loop); return; }
+  anim = null; draw(S.g); hud(); rest(); if (r.n) say(`<span style="font-size:${Math.min(40, 20 + r.n * 0.5)}px;line-height:1"><b>${r.n}</b></span><span>${r.gain ? `+${r.gain}% power, ` : ""}+${fmt(r.pts)}</span>`); if (tapsEver < 9 && r.n < 6 || r.bolt >= 0) tip(); if (newG.length && !S.over) { say(`Goal done: <b>${GOALS.find((q) => q[0] === newG[0])[1]}</b>`); newG = []; note(12, 0.14, 0.3); note(19, 0.1, 0.5); }
+  if (S.over) { queued = -1; note(-5, 0.16, 0.5); note(-12, 0.16, 0.9); over(); } else if (queued >= 0) { const q = queued; queued = -1; play(q); } }
+
+/* ---------- screens ---------- */
+const save = () => store.set("run." + mode, S.over ? null : { ...S, day: day(), last });
+function begin(m, again) { mode = m; store.set("mode", m); const s = again ? null : store.get("run." + m, null); S = valid(s) && (m !== "day" || s.day === day()) ? s : newGame(m === "day" ? day() * 7919 : (Math.random() * 2 ** 31) | 0); last = S.last ?? 0; anim = null; queued = -1; newG = []; $("pn").hidden = true; fit(); hud(); say(""); tip(); if (!$("rd").textContent && !S.taps && m === "day") say("The same board for everyone today. Try it as often as you like."); save(); }
+function panel(h, on) { $("pi").innerHTML = h; $("pn").hidden = false; $("pn").scrollTop = 0; for (const k in on) for (const b of $("pi").querySelectorAll(`[data-a="${k}"]`)) b.onclick = () => { wake(); rest(); on[k](b); }; $("pi").querySelector(".p")?.focus({ preventScroll: true }); }
+function over() { const b = store.get(bestKey(), 0), top = S.score >= b && S.score > 0; const g = newG.map((k) => GOALS.find((q) => q[0] === k)[1]); newG = []; panel(`<h1>Out of power</h1><p>${top ? (mode === "day" ? "Your best on today's board." : "That's your new best.") : `Best${mode === "day" ? " today" : ""}: ${fmt(b)}`}</p><div class="big">${fmt(S.score)}</div><div class="st"><span><b>${S.best}</b>Longest chain</span><span><b>${S.taps}</b>Taps</span><span><b>${fmt(S.pops)}</b>Bursts</span></div>${g.length ? `<p>Goal done: ${g.join(", ")}</p>` : ""}<button class="b p" data-a="again">Again</button><button class="b" data-a="menu">Menu</button>`, { again: () => begin(mode, true), menu }); }
+function menu() { if (anim) return; const n = Object.keys(done).length; const live = S && !S.over; panel(`<h1>One Percent</h1><p>Tap a light to charge it. At four it bursts and charges its neighbors. Each tap costs power, chains earn it back, and a chain of ${P.boltAt} leaves a bolt.</p>${live ? '<button class="b p" data-a="back">Keep playing</button>' : ""}<button class="b${live ? "" : " p"}" data-a="new">New game</button><button class="b" data-a="day">${mode === "day" && live ? "Restart today's board" : "Today's board"}</button><button class="b" data-a="snd" aria-pressed="${snd}">Sound: ${snd ? "on" : "off, saves the most battery"}</button><h2>Color</h2><div class="pl">${PAL.map((p, i) => `<button data-a="pal" data-i="${i}" aria-label="${p[0]}${n < p[5] ? `, needs ${p[5]} goals` : ""}" aria-pressed="${p === pal}" ${n < p[5] ? "disabled" : ""}>${n < p[5] ? p[5] + " goals" : `<i style="background:${p[1]}"></i>`}</button>`).join("")}</div><h2>Goals, ${n} of ${GOALS.length}</h2>${GOALS.map(([k, t]) => `<div class="go${done[k] ? " ok" : ""}"><i></i>${t}</div>`).join("")}`, { back: () => { $("pn").hidden = true; }, new: () => begin("free", true), day: () => begin("day", mode === "day"), snd: () => { snd = !snd; store.set("snd", snd); if (!snd) { ac?.close?.(); ac = null; } menu(); }, pal: (b) => { store.set("pal", +b.dataset.i); tint(); menu(); } }); }
+const tint = () => { pal = PAL[store.get("pal", 0)] ?? PAL[0]; document.documentElement.style.setProperty("--c", pal[1]); if (S && !anim) draw(S.g); };
+
+/* ---------- input ---------- */
+cv.addEventListener("pointerdown", (e) => { e.preventDefault(); wake(); cur = -1; const b = cv.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / cell - 0.25), y = Math.floor((e.clientY - b.top) / cell - 0.25); if (x >= 0 && y >= 0 && x < N && y < N) play(y * N + x); });
+addEventListener("pointerup", () => { if (ac && ac.state !== "running" && snd) { wake(); rest(); } });
+cv.addEventListener("keydown", (e) => { const d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -N, ArrowDown: N }[e.key]; if (d) { e.preventDefault(); if (cur < 0) cur = 14; else { const n = cur + d; if (n >= 0 && n < N * N && (Math.abs(d) > 1 || ((n / N) | 0) === ((cur / N) | 0))) cur = n; } if (!anim) draw(S.g); } else if ((e.key === "Enter" || e.key === " ") && cur >= 0) { e.preventDefault(); wake(); play(cur); } });
+$("mn").onclick = menu; addEventListener("resize", fit); document.addEventListener("visibilitychange", () => { if (document.hidden) ac?.suspend?.(); });
+document.addEventListener("gesturestart", (e) => e.preventDefault()); document.addEventListener("dblclick", (e) => e.preventDefault());
+begin(store.get("mode", "free") === "day" ? "day" : "free"); tint();
+window.__op = { get S() { return S; }, get busy() { return !!anim; }, get ac() { return ac; }, play, begin, menu, over };
+}
+</script></body></html>
