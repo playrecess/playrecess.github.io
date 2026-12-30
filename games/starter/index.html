@@ -8,6 +8,13 @@ const keys = {};
 addEventListener("keydown", e => { keys[e.code] = true; if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => keys[e.code] = false);
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; }); // let go of keys when the player clicks away
+// touch or mouse: the square follows your finger while it is down
+function follow(e) {
+  if (!e.isPrimary || !(e.buttons & 1)) return;
+  const scale = Math.min(innerWidth / 800, innerHeight / 600);
+  x = (e.clientX - innerWidth / 2) / scale + 400; y = (e.clientY - innerHeight / 2) / scale + 300;
+}
+addEventListener("pointerdown", follow); addEventListener("pointermove", follow);
 function frame(t) {
   const dt = Math.min(.12, (t - last) / 1000); last = t;   // seconds since the last frame
   if (keys.ArrowLeft) x -= 300 * dt;
