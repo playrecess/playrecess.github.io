@@ -62,10 +62,10 @@ function draw() {
   scraps.forEach(s => floor(s.x, s.w, y(s.i) + s.y, s.i));
   if (mover && state === "play") floor(mover.x, mover.w, y(floors.length), floors.length);
   if (flash > 0 && state === "play") { const f = top(); x.strokeStyle = `rgba(255,255,255,${flash * 3})`; x.lineWidth = 5; x.strokeRect(f.x - 4, y(floors.length - 1) - 4, f.w + 8, FH + 8); }
-  if (state === "start") { text("Skyline Stack", 200, 42); text("Tap, click or press Space", 245, 20); }
+  if (state === "start") { text("Skyline Stack", 200, 42); text("Tap, click or press Space", 245, 24); }
   else text(score(), 90, 62);
-  if (state === "play" && streak > 1) text(`${streak} perfect in a row`, 122, 18, "#ffe37a");
-  if (state === "over") { text("Tower down!", 220, 42); text(`Best: ${best}`, 262, 24, "#ffe37a"); text("Tap, click or press Space to retry", 300, 19); }
+  if (state === "play" && streak > 1) text(`${streak} perfect in a row`, 122, 24, "#ffe37a");
+  if (state === "over") { text("Tower down!", 220, 42); text(`Best: ${best}`, 262, 24, "#ffe37a"); text("Tap or press Space to retry", 300, 24); }
 }
 let last = 0;
 function frame(t) {
