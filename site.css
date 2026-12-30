@@ -36,7 +36,7 @@ footer{font-size:15px;padding-top:28px;padding-bottom:28px}
 .load p{margin:0 0 16px;max-width:34em}.load .btn{margin:4px}
 .load::before{content:"";width:44px;height:44px;margin-bottom:18px;border:6px solid #ffffff40;border-top-color:var(--sun);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-.stage.bad iframe,.stage.bad .load::before{display:none}.stage.bad .load{position:static;padding:48px 20px}
+.stage.bad iframe,.stage.bad .load::before{display:none}.stage.bad{margin-bottom:28px}.stage.bad .load{position:static;padding:48px 20px}
 .info{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 34px}
 .info>div{flex:1 1 320px}.info h1{font-size:40px}.info p{margin:6px 0 0;max-width:66ch}
 .more{font-size:28px;margin-bottom:14px}
