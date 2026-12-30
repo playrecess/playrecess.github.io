@@ -102,6 +102,7 @@ if (frame) {
     const q = $("search").value.trim().toLowerCase();
     const list = GAMES.filter(g => (type === "All" || g.type === type) && `${g.title} ${g.type} ${g.about}`.toLowerCase().includes(q));
     grid.textContent = ""; grid.append(...list.map((g, i) => { const a = tiles.get(g); a.classList.toggle("big", i === 0); return a; }));
+    $("none").textContent = type === "All" ? "No games match that. Try another word." : `No ${type} games match that. Try another word, or choose All.`;
     $("none").hidden = list.length > 0;
     const played = !q && type === "All" ? recent() : [];
     $("recent").hidden = !played.length;
