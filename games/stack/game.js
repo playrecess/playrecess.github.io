@@ -24,7 +24,6 @@ function drop() {
   if (!perfect && r - l <= 0) {
     scraps.push({ x: mover.x, w: mover.w, i, y: 0, v: 0, dir: mover.dir });
     state = "over"; overAt = performance.now(); mover = null;
-    if (score() > best) { best = score(); try { localStorage.setItem("stack-best", best); } catch {} }
     return;
   }
   if (perfect) {          // perfect drop
@@ -36,6 +35,7 @@ function drop() {
     scraps.push({ x: over ? mover.x : r, w: mover.w - (r - l), i, y: 0, v: 0, dir: over ? -1 : 1 });
   }
   floors.push({ x: l, w: r - l }); spawn();
+  if (score() > best) { best = score(); try { localStorage.setItem("stack-best", best); } catch {} } // now, in case the player leaves mid-game
 }
 function floor(px, w, y, i) {
   x.fillStyle = colour(i, 58); x.fillRect(px, y, w, FH);
