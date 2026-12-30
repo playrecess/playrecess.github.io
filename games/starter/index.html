@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Copy this whole folder, rename it, and build your game in here. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My game</title><style>html,body{height:100%;margin:0;overflow:hidden}body{display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style><style>body{background:#222}</style></head><body><canvas id="c" width="800" height="600"></canvas>
+<script>
+const canvas = document.getElementById("c"), ctx = canvas.getContext("2d");
+let x = 400, y = 300, last = 0;
+const keys = {};
+addEventListener("keydown", e => { keys[e.code] = true; if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); });
+addEventListener("keyup", e => keys[e.code] = false);
+function frame(t) {
+  const dt = Math.min(.033, (t - last) / 1000); last = t;   // seconds since the last frame
+  if (keys.ArrowLeft) x -= 300 * dt;
+  if (keys.ArrowRight) x += 300 * dt;
+  if (keys.ArrowUp) y -= 300 * dt;
+  if (keys.ArrowDown) y += 300 * dt;
+  ctx.fillStyle = "#335"; ctx.fillRect(0, 0, 800, 600);
+  ctx.fillStyle = "#ffd02e"; ctx.fillRect(x - 25, y - 25, 50, 50);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

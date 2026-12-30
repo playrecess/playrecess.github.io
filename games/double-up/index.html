@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Double Up</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{display:grid;place-items:center;background:#ffd9c7;color:#4a1530;font:700 17px/1.3 "Trebuchet MS",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{--s:min(92vw,calc(100vh - 90px),560px);width:var(--s)}
+#bar{display:flex;align-items:center;gap:18px;height:62px}#bar span:nth-child(2){margin-right:auto}#bar b{font-size:24px}
+button{font:inherit;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#4a1530;color:#fff;cursor:pointer}
+#board{position:relative;width:var(--s);height:var(--s);border-radius:16px;background:#7a2a4d;--p:calc(var(--s)*.02);--c:calc((var(--s) - 5*var(--p))/4)}
+.cell,.t{position:absolute;width:var(--c);height:var(--c);left:calc(var(--p) + var(--x)*(var(--c) + var(--p)));top:calc(var(--p) + var(--y)*(var(--c) + var(--p)));border-radius:12px}
+.cell{background:#93405f}
+.t{display:grid;place-items:center;font-size:calc(var(--c)*.4);font-weight:900;transition:left .11s,top .11s;box-shadow:inset 0 -6px 0 #0002}
+.t.long{font-size:calc(var(--c)*.3)}.t.pop{animation:p .16s}.t.new{animation:n .16s}
+@keyframes p{50%{transform:scale(1.13)}}@keyframes n{from{transform:scale(.2)}}
+#msg{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:16px;background:#4a1530d9;color:#fff;font-size:32px;text-align:center}#msg[hidden]{display:none}#msg button{font-size:18px;background:#ffd02e;color:#4a1530}
+@media(prefers-reduced-motion:reduce){.t{transition:none;animation:none!important}}
+</style></head><body><div id="game"><div id="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><button id="again">New game</button></div>
+<div id="board"><div id="msg" hidden><span id="say"></span><button id="go"></button></div></div></div><script src="game.js"></script></body></html>

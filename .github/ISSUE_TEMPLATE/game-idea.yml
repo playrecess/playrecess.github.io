@@ -1,0 +1,14 @@
+name: Game idea
+description: Suggest a game for the site. This is public, so leave out personal details.
+title: "Idea: "
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "What do you do in the game?" }
+    validations: { required: true }
+  - type: textarea
+    id: fun
+    attributes: { label: "What makes it fun?" }
+  - type: input
+    id: controls
+    attributes: { label: "Controls", placeholder: "Arrow keys and Space" }
