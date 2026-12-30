@@ -7,6 +7,7 @@ let x = 400, y = 300, last = 0;
 const keys = {};
 addEventListener("keydown", e => { keys[e.code] = true; if (/^(Space|Arrow)/.test(e.code)) e.preventDefault(); });
 addEventListener("keyup", e => keys[e.code] = false);
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; }); // let go of keys when the player clicks away
 function frame(t) {
   const dt = Math.min(.033, (t - last) / 1000); last = t;   // seconds since the last frame
   if (keys.ArrowLeft) x -= 300 * dt;
