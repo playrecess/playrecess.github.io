@@ -26,5 +26,5 @@ const GAMES = [
     about: "Slide the tiles and join matching numbers until you reach 2048.",
     controls: "Arrow keys, WASD or swipe",
     by: "Recess"
-  }
+  },
 ];

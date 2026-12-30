@@ -40,9 +40,18 @@ if (frame) {
       e.preventDefault();
       const w = frame.contentWindow;
       w.focus();
-      w.dispatchEvent(new w.KeyboardEvent(kind, { code: e.code, key: e.key, repeat: e.repeat, cancelable: true }));
+      try { w.dispatchEvent(new w.KeyboardEvent(kind, { code: e.code, key: e.key, repeat: e.repeat, cancelable: true })); } catch {} // blocked when opened straight from a folder
     });
-    $("full").onclick = () => { $("stage").requestFullscreen?.(); frame.contentWindow.focus(); };
+    // iPhones have no full screen for pages, so there the game fills the window instead.
+    const stage = $("stage"), open = stage.requestFullscreen || stage.webkitRequestFullscreen;
+    const fill = on => { stage.classList.toggle("fill", on); document.body.classList.toggle("filled", on); $("exit").hidden = !on; frame.contentWindow.focus(); };
+    $("exit").onclick = () => fill(false);
+    $("full").onclick = () => {
+      if (!open) return fill(true);
+      const p = open.call(stage);
+      if (p) p.catch(() => fill(true));
+      frame.contentWindow.focus();
+    };
     grid.append(...GAMES.filter(g => g !== game).map(g => tile(g)));
   }
 } else {
@@ -68,6 +77,7 @@ if (frame) {
     $("types").append(b);
   }
   $("search").oninput = draw;
+  addEventListener("pageshow", draw); // going Back can restore the search text
   draw();
 }
 document.querySelectorAll("[data-idea]").forEach(linkIdeas);

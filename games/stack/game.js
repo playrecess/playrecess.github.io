@@ -2,7 +2,7 @@
 const c = document.getElementById("c"), x = c.getContext("2d");
 x.scale(2, 2);
 const W = 480, H = 640, FH = 34, GROUND = 560;
-let floors, scraps, mover, state = "start", cam = 0, best = 0, streak = 0, flash = 0, startedAt = 0;
+let floors, scraps, mover, state = "start", cam = 0, best = 0, streak = 0, flash = 0, startedAt = 0, overAt = 0;
 try { best = +localStorage.getItem("stack-best") || 0; } catch {}
 const colour = (i, l) => `hsl(${(12 + i * 9) % 360} 85% ${l}%)`;
 const score = () => floors.length - 1;
@@ -16,17 +16,18 @@ function spawn() {
   mover = { x: left ? 0 : W - w, w, dir: left ? 1 : -1, speed: Math.min(560, 210 + floors.length * 8) };
 }
 function drop() {
-  if (state !== "play") { if (state === "over" && flash > 0) return; reset(); state = "play"; startedAt = Date.now(); return; }
-  if (Date.now() - startedAt < 300) return; // second tap of a double tap
+  if (state !== "play") { if (state === "over" && performance.now() - overAt < 500) return; reset(); state = "play"; startedAt = performance.now(); return; }
+  if (performance.now() - startedAt < 300) return; // second tap of a double tap
   const under = top(), i = floors.length;
   let l = Math.max(mover.x, under.x), r = Math.min(mover.x + mover.w, under.x + under.w);
-  if (r - l <= 0) {
+  const perfect = Math.abs(mover.x - under.x) < 7;
+  if (!perfect && r - l <= 0) {
     scraps.push({ x: mover.x, w: mover.w, i, y: 0, v: 0, dir: mover.dir });
-    state = "over"; flash = .5; mover = null;
+    state = "over"; overAt = performance.now(); mover = null;
     if (score() > best) { best = score(); try { localStorage.setItem("stack-best", best); } catch {} }
     return;
   }
-  if (Math.abs(mover.x - under.x) < 7) {          // perfect drop
+  if (perfect) {          // perfect drop
     streak++; l = under.x; r = under.x + under.w; flash = .3;
     if (streak >= 3) { l = Math.max(20, l - 6); r = Math.min(W - 20, r + 6); }
   } else {
@@ -61,10 +62,10 @@ function draw() {
   scraps.forEach(s => floor(s.x, s.w, y(s.i) + s.y, s.i));
   if (mover && state === "play") floor(mover.x, mover.w, y(floors.length), floors.length);
   if (flash > 0 && state === "play") { const f = top(); x.strokeStyle = `rgba(255,255,255,${flash * 3})`; x.lineWidth = 5; x.strokeRect(f.x - 4, y(floors.length - 1) - 4, f.w + 8, FH + 8); }
-  if (state === "start") { text("Skyline Stack", 200, 42); text("Click, tap or press Space", 245, 20); }
+  if (state === "start") { text("Skyline Stack", 200, 42); text("Tap, click or press Space", 245, 20); }
   else text(score(), 90, 62);
   if (state === "play" && streak > 1) text(`${streak} perfect in a row`, 122, 18, "#ffe37a");
-  if (state === "over") { text("Tower down!", 220, 42); text(`Best: ${best}`, 262, 24, "#ffe37a"); text("Click or press Space to retry", 300, 19); }
+  if (state === "over") { text("Tower down!", 220, 42); text(`Best: ${best}`, 262, 24, "#ffe37a"); text("Tap, click or press Space to retry", 300, 19); }
 }
 let last = 0;
 function frame(t) {
@@ -80,7 +81,7 @@ function frame(t) {
   cam += (Math.max(0, (floors.length - 7) * FH) - cam) * Math.min(1, dt * 7);
   draw(); requestAnimationFrame(frame);
 }
-addEventListener("pointerdown", drop);
+addEventListener("pointerdown", e => { if (e.isPrimary && e.button === 0) drop(); }); // ignore second fingers and right clicks
 addEventListener("keydown", e => { if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); if (!e.repeat) drop(); } });
 reset(); requestAnimationFrame(frame);
 }

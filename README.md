@@ -9,8 +9,21 @@ Go to **Issues**, then **New issue**, then **Game idea**.
 1. Copy `games/starter` and rename the copy, for example `games/space-race`. Use lowercase letters and dashes.
 2. Build the game in that folder. It must start from `index.html`.
 3. Add a 4:3 picture named `thumb.svg` or `thumb.png` to the folder.
-4. Add an entry to `games.js`. The `id` is the folder name.
-5. Commit and push. The live site updates by itself after a minute or two.
+4. Paste an entry like this into `games.js`, just above the last `];`. Keep the comma after `}`: without it the whole site stops loading.
+
+   ```js
+   {
+     id: "space-race",
+     title: "Space Race",
+     type: "Arcade",
+     about: "What you do in the game.",
+     controls: "Arrow keys",
+     by: "Your nickname"
+   },
+   ```
+
+5. Open the home page and check that every game still shows.
+6. Commit and push. The live site updates by itself after a minute or two.
 
 Only add games you made, or games whose licence allows sharing. Credit the maker in `by`.
 

@@ -11,7 +11,7 @@ button{font:inherit;min-height:44px;padding:0 18px;border:0;border-radius:10px;b
 .t{display:grid;place-items:center;font-size:calc(var(--c)*.4);font-weight:900;transition:left .11s,top .11s;box-shadow:inset 0 -6px 0 #0002}
 .t.long{font-size:calc(var(--c)*.3)}.t.pop{animation:p .16s}.t.new{animation:n .16s}
 @keyframes p{50%{transform:scale(1.13)}}@keyframes n{from{transform:scale(.2)}}
-#msg{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:16px;background:#4a1530d9;color:#fff;font-size:32px;text-align:center}#msg[hidden]{display:none}#msg button{font-size:18px;background:#ffd02e;color:#4a1530}
+#msg{position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;border-radius:16px;background:#4a1530d9;color:#fff;font-size:32px;text-align:center}#msg[hidden]{display:none}#msg button{font-size:18px;background:#ffd02e;color:#4a1530}
 @media(prefers-reduced-motion:reduce){.t{transition:none;animation:none!important}}
 </style></head><body><div id="game"><div id="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span><button id="again">New game</button></div>
 <div id="board"><div id="msg" hidden><span id="say"></span><button id="go"></button></div></div></div><script src="game.js"></script></body></html>

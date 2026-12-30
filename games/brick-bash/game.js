@@ -3,7 +3,7 @@ const c = document.getElementById("c"), x = c.getContext("2d");
 x.scale(2, 2);
 const W = 720, H = 560, R = 8, PY = 520, PW = 112, COLS = 10, BW = 64, BH = 24;
 const COL = ["#ff5b3d", "#ff9f2e", "#ffd02e", "#45c98a", "#3fb6e8", "#f27fb0"];
-let bricks, balls, drops, bits, px = W / 2, lives, score, level, state = "start", best = 0;
+let bricks, balls, drops, bits, px = W / 2, lives, score, level, state = "start", best = 0, overAt = 0;
 const keys = {};
 try { best = +localStorage.getItem("brick-best") || 0; } catch {}
 
@@ -21,6 +21,7 @@ function build() {
 }
 function start() { lives = 3; score = 0; level = 1; build(); state = "play"; }
 function launch() {
+  if (state === "over" && performance.now() - overAt < 600) return; // so a late tap does not skip the score
   if (state !== "play") return start();
   balls.filter(b => b.stuck).forEach(b => { const a = (Math.random() - .5) * .8; b.stuck = false; b.vx = Math.sin(a) * speed(); b.vy = -Math.cos(a) * speed(); });
 }
@@ -63,7 +64,7 @@ function step(dt) {
   if (!bricks.length) { level++; build(); }
   else if (!balls.length) {
     if (--lives > 0) { balls = [newBall()]; drops = []; }
-    else { state = "over"; if (score > best) { best = score; try { localStorage.setItem("brick-best", best); } catch {} } }
+    else { state = "over"; overAt = performance.now(); if (score > best) { best = score; try { localStorage.setItem("brick-best", best); } catch {} } }
   }
 }
 function text(s, px, y, size, align = "center", col = "#fff") {
@@ -84,28 +85,31 @@ function draw() {
   x.fillStyle = "#ff5b3d"; x.fillRect(px - PW / 2 + 8, PY, PW - 16, 16); x.beginPath(); x.arc(px - PW / 2 + 8, PY + 8, 8, 0, 7); x.arc(px + PW / 2 - 8, PY + 8, 8, 0, 7); x.fill();
   x.fillStyle = "#fff"; x.fillRect(px - 26, PY, 52, 16);
   balls.forEach(b => ball(b.x, b.y, R, "#fff4d6"));
-  text(`Score ${score || 0}`, 16, 27, 18, "left"); text(`Level ${level || 1}`, W / 2, 27, 18); text(`Lives ${lives ?? 3}`, W - 16, 27, 18, "right");
-  if (state === "play" && balls.some(b => b.stuck)) text("Click or press Space to launch", W / 2, 430, 20);
+  text(`Score ${score || 0}`, 16, 27, 18, "left"); text(`Level ${level || 1}`, W / 2, 27, 18); text(`Lives ${lives}`, W - 16, 27, 18, "right");
+  if (state === "play" && balls.some(b => b.stuck)) text("Tap, click or press Space to launch", W / 2, 430, 28);
   if (state !== "play") {
     x.fillStyle = "#082b2fd9"; x.fillRect(0, 190, W, 170);
     text(state === "over" ? "Game over" : "Brick Bash", W / 2, 255, 46);
     text(state === "over" ? `Score ${score}   Best ${best}` : "Clear every brick", W / 2, 292, 21, "center", "#ffd02e");
-    text("Click or press Space to play", W / 2, 330, 18);
+    text("Tap, click or press Space to play", W / 2, 334, 28);
   }
 }
 let last = 0;
 function frame(t) {
-  const dt = Math.min(.033, (t - last) / 1000); last = t;
-  if (state === "play") for (let i = 0; i < 6 && state === "play"; i++) step(dt / 6); // small steps so fast balls can't skip bricks
+  const dt = Math.min(.12, (t - last) / 1000); last = t;
+  const n = Math.max(6, Math.ceil(dt / .0055)); // small steps so fast balls can't skip bricks
+  for (let i = 0; i < n && state === "play"; i++) step(dt / n);
   bits.forEach(b => { b.t -= dt; b.vy += 700 * dt; b.x += b.vx * dt; b.y += b.vy * dt; }); bits = bits.filter(b => b.t > 0);
   draw(); requestAnimationFrame(frame);
 }
-function aim(e) { const r = c.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); px = (e.clientX - r.left - (r.width - W * s) / 2) / s; }
+function aim(e) { if (!e.isPrimary) return; const r = c.getBoundingClientRect(), s = Math.min(r.width / W, r.height / H); px = (e.clientX - r.left - (r.width - W * s) / 2) / s; }
 addEventListener("pointermove", aim);
-addEventListener("pointerdown", e => { aim(e); launch(); });
+document.documentElement.addEventListener("pointerleave", aim);
+addEventListener("pointerdown", e => { aim(e); if (e.isPrimary && e.button === 0) launch(); });
 addEventListener("keydown", e => {
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
-  keys[e.code] = true; if (e.code === "Space" && !e.repeat) launch();
+  if (e.metaKey || e.ctrlKey) return;
+  keys[e.code] = true; if ((e.code === "Space" || e.code === "Enter") && !e.repeat) launch();
 });
 addEventListener("keyup", e => keys[e.code] = false);
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; });

@@ -8,7 +8,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:#fff;fon
 h1,h2,.logo,.tile b{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
 a{color:inherit}
 :focus-visible{outline:4px solid var(--sun);outline-offset:3px}
-header,main,footer{width:100%;max-width:1240px;margin-inline:auto;padding:16px max(16px,3vw)}
+header,main,footer{width:100%;max-width:1240px;margin-left:auto;margin-right:auto;padding:16px max(16px,3vw)}
 main{flex:1}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{font-size:36px;text-decoration:none;margin-right:auto}
@@ -38,3 +38,8 @@ footer{font-size:15px;padding-block:28px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile.big{aspect-ratio:4/3}.tile b{font-size:16px;padding:7px 10px 6px}input{order:3;flex:1 0 100%}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 @supports not (aspect-ratio:1){.tile{min-height:170px}}
+.stage:-webkit-full-screen iframe{height:100%}
+.stage.fill{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9;border-radius:0}.stage.fill iframe{height:100%}
+#exit{position:absolute;top:8px;right:8px;opacity:.85}.filled{overflow:hidden}
+/* phones held sideways: small header, and the whole game on screen */
+@media(orientation:landscape) and (max-height:500px){.play header{padding-top:4px;padding-bottom:4px}.play .logo{font-size:26px}.play .btn{min-height:40px}.play main{padding-top:0}.play .stage iframe{height:calc(100vh - 54px);height:calc(100dvh - 54px)}.play .stage.fill iframe{height:100%}}

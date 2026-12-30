@@ -51,19 +51,24 @@ function move(dx, dy) {
   if (score > best) { best = score; try { localStorage.setItem("double-best", best); } catch {} }
   show();
   if (!won && tiles.some(t => t.v === 2048)) { won = true; say("You made 2048!", "Keep going"); }
-  else if (tiles.length === 16 && !tiles.some(t => at(t.x + 1, t.y)?.v === t.v || at(t.x, t.y + 1)?.v === t.v)) { over = true; say("No moves left", "Try again"); }
+  else checkStuck();
+}
+function checkStuck() {
+  if (tiles.length < 16 || tiles.some(t => { const r = at(t.x + 1, t.y), d = at(t.x, t.y + 1); return (r && r.v === t.v) || (d && d.v === t.v); })) return;
+  over = true; say("No moves left", "Try again");
 }
 const KEY = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
-addEventListener("keydown", e => { if (KEY[e.code] && !e.ctrlKey && !e.metaKey) { e.preventDefault(); move(...KEY[e.code]); } });
+addEventListener("keydown", e => { if (KEY[e.code] && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); move(...KEY[e.code]); } });
 let from;
-addEventListener("pointerdown", e => from = [e.clientX, e.clientY]);
+addEventListener("pointerdown", e => { if (e.isPrimary) from = [e.clientX, e.clientY]; }); // first finger only
+addEventListener("pointercancel", e => { if (e.isPrimary) from = null; });
 addEventListener("pointerup", e => {
-  if (!from) return;
+  if (!e.isPrimary || !from) return;
   const dx = e.clientX - from[0], dy = e.clientY - from[1]; from = null;
   if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
   Math.abs(dx) > Math.abs(dy) ? move(Math.sign(dx), 0) : move(0, Math.sign(dy));
 });
 $("again").onclick = () => { reset(); $("again").blur(); };
-$("go").onclick = () => { over ? reset() : $("msg").hidden = true; $("go").blur(); };
+$("go").onclick = () => { if (over) reset(); else { $("msg").hidden = true; checkStuck(); } $("go").blur(); };
 reset();
 }
